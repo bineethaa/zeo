@@ -1,0 +1,29 @@
+name: medigenie-production
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env.production
+    volumes: ["uploads:/app/storage", "website_media:/app/static"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/api/readiness',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env.production
+    command: ["python", "calendar_sync_worker.py"]
+    volumes: ["uploads:/app/storage"]
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    volumes: ["mongo_data:/data/db"]
+volumes:
+  mongo_data:
+  uploads:
+  website_media:

@@ -1,0 +1,5 @@
+const webpack = require('webpack');
+const path = require('path');
+const fs = require('fs');
+const output = path.resolve(__dirname, '../preview-dist');
+webpack({mode:'development', devtool:false, entry:path.resolve(__dirname,'index.jsx'),output:{path:output,filename:'preview.js'},resolve:{extensions:['.js','.jsx']},module:{rules:[{test:/\.jsx?$/,exclude:/node_modules/,use:{loader:'babel-loader',options:{presets:[['@babel/preset-react',{runtime:'automatic'}]]}}},{test:/\.css$/,use:['style-loader','css-loader']}]},plugins:[]},(error,stats)=>{if(error||stats.hasErrors()){console.error(error||stats.toString({all:false,errors:true}));process.exitCode=1;return;}fs.writeFileSync(path.join(output,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zeo — Connected support</title><style>body{margin:0} .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><div id="root"></div><script src="/preview.js"></script></body></html>');console.log(stats.toString({all:false,timings:true,errors:true,warnings:true}));});

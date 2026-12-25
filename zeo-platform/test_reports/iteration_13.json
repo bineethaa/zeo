@@ -1,0 +1,41 @@
+{
+  "summary": "Phase C (Platform Users mgmt + Advanced Audit Log filters) tested end-to-end. Backend pytest: 31/31 PASS — audit-logs shape (rows/total/limit/skip + actor/clinic enrichment), all filter params (limit/skip/action/module/q/sort_dir/date_from/date_to), /audit-logs/{id} success+404, /audit-logs/meta/filters returns actions/entity_types/modules, reset-password/resend-otp/resend-invite single endpoints, /rbac/users/bulk for all 8 actions with proper response shape ({ok, failed, temp_passwords}), bulk validation (invalid action 400, no user_ids 400, change_role w/o role_ids 400), self-delete guard (single 400, bulk reports cannot_modify_self), last-super-admin chain (created 2nd super → deleted it → original still protected), tenant-scoping (clinic admin bulk-acting on cross-clinic user → out_of_scope in failed), RBAC blocks (doctor/patient 403 on bulk+reset-pw+resend-otp+resend-invite; all 4 non-super-admin roles 403 on audit endpoints). Frontend: superadmin /super-admin/audit shows ALL 12 filter testids + audit-table with 50 rows, audit-detail-modal opens on View click and closes with X, audit-prev/next pagination present, audit-search accepts input. /super-admin/users shows all 7 main testids (search/role/status/include-deleted/export/add/table), 50 rows render, row-level reset-pw/resend-otp/resend-invite buttons clickable and show toasts (temp password surfaced in toast), bulk-user-bar appears with all 6 bulk buttons (activate/deactivate/reset-password/resend-otp/resend-invite/delete-users). Phase A regression: /super-admin/clinics loads. Phase B regression: /super-admin overview-stats + /super-admin/reports load cleanly. RBAC frontend: clinic_admin auto-redirected from /super-admin to /clinic-admin.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter13_phase_c.py",
+    "/app/test_reports/pytest/iter13_phase_c.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "admin_routes.py:712-789 GET /audit-logs uses `flt['action']` for both `action` and `module` query params — if a caller passes BOTH, module overwrites action silently. Either merge into $and or document precedence (currently module wins).",
+    "admin_routes.py:734-740 date_from/date_to filter on `created_at` as a string with $gte/$lte — works because all writes use ISO-8601 UTC, but legacy/external imports with a different format would silently miss the range. A real datetime field + index would be safer at scale.",
+    "admin_routes.py:762-768 q-keyword search builds a $or list with regex on description/action/entity_type. If another filter already set $or (e.g., a future addition), `setdefault('$or', []).extend(...)` could create a mixed-semantics $or. Currently fine, but fragile for evolution.",
+    "rbac_routes.py:566-678 bulk_user_action — guards (last_super_admin / cannot_modify_self) are evaluated PER ACTION rather than uniformly: e.g., self-deactivate is blocked but self-restore/self-reset_password is not. Consider applying the self-guard for ALL mutating actions to be safe.",
+    "rbac_routes.py:454-455 single DELETE blocks self-delete BEFORE last-super-admin check, so the original super_admin can never reach the last-super-admin path on themselves — only via bulk with a different actor. This is correct logic but worth a doc comment.",
+    "rbac_routes.py:583 change_role bulk path validates assignable roles for the ACTOR but not per-target clinic — a super_admin can assign a clinic-scoped role to a user in any clinic, which may be intentional but undocumented.",
+    "rbac_routes.py:651 temp_passwords dict in bulk reset_password response is keyed by full user_id; the frontend toast keys by last-8 of user_id. Consistency would help debugging — pick one and document.",
+    "SuperAdminPages.jsx audit filter grid has 11 filters but no obvious 'Apply' button — relies on onChange debounce. Heavy typing into multiple fields may cause many requests. Verify debounce is set (≥300ms) and consider a single Apply button for clarity.",
+    "RBACPages.jsx UsersPage uses `runRowAction` for reset-pw/otp/invite/activate/deactivate — confirm errors from API surface to user (toast). Currently happy path verified; error toasts not explicitly tested."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter13_phase_c.py (new — 31 pytest cases)"
+  ],
+  "success_rate": {
+    "backend": "100% (31/31 pytest passed)",
+    "frontend": "100% — all audit filter + users page testids, modal open/close, row actions, bulk bar, and RBAC redirect verified"
+  },
+  "test_credentials": "From /app/memory/test_credentials.md (superadmin@medigenie.in / admin@sunrise.in / anjali@sunrise.in / arjun@example.com — all password123).",
+  "seed_data_creation": "Created and cleaned up 4 TEST_phasec_ users (test_phasec_user, test_phasec_bulk0, test_phasec_bulk1, test_phasec_super2). Final cleanup ran via mongo direct delete — 4 users removed. DB is clean.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase C regression: `cd /app/backend && set -a && source .env && set +a && export REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com && python -m pytest tests/test_iter13_phase_c.py -v -n 0`. Tests are self-cleaning for most fixtures but the test_phasec_super2 user is restored (not deleted) at end of last_super_admin test — a follow-up mongo cleanup ran here. OTP/invite delivery is still STUBBED (audit-logs intent only, no Twilio/Resend call) — flagged in problem statement, deferred to Iter 5. NOTE: the response shape of /api/admin/audit-logs changed from list → {rows, total, limit, skip} — any older callers (frontend or scripts) must be updated.",
+  "rca of the issue": "No issues found in Phase C. All 31 backend tests pass, frontend renders all expected testids, all row-level + bulk actions work end-to-end."
+}

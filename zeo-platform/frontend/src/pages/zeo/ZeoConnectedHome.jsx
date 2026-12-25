@@ -1,0 +1,22 @@
+import React, {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {ArrowUpRight,RefreshCw} from 'lucide-react';
+import {DashboardLayout} from '../../components/DashboardLayout';
+import {useAuth} from '../../lib/auth';
+import {usePermissions} from '../../lib/permissions';
+import api,{apiErrorMessage} from '../../lib/api';
+const configs={
+ patient:{endpoint:'/dashboard/patient',title:'Your care, in one place',caption:'Appointments, records and the next step in your care.',metrics:[['upcoming_appointments','Upcoming sessions'],['followups_pending','Follow-ups'],['pending_invoices','Pending invoices']],action:['Book an appointment','/patient/book'],heading:'Make room for your next session',description:'Find a practitioner, choose an available time and confirm your appointment.'},
+ doctor:{endpoint:'/dashboard/doctor',title:'Your day in practice',caption:'Your schedule and the people in your care.',metrics:[['appointments_today','Appointments today'],['open_encounters','Open encounters'],['followups_pending','Follow-ups']],action:['Open today’s schedule','/doctor/appointments'],heading:'Begin with your next appointment',description:'Review your schedule and open the patient record before the consultation.'},
+ receptionist:{endpoint:'/dashboard/reception',title:'A smoother day at reception',caption:'Bookings, arrivals and the waiting queue.',metrics:[['appointments_today','Appointments today'],['waiting','Waiting'],['in_consultation','In consultation']],action:['Open waiting queue','/reception/queue'],heading:'Keep the day moving',description:'Check arrivals, coordinate appointments and help people reach the right practitioner.'},
+ clinic_admin:{endpoint:'/dashboard/clinic',title:'Your centre at a glance',caption:'People, appointments and daily operations.',metrics:[['appointments_today','Appointments today'],['active_doctors','Active doctors'],['followups_due_today','Follow-ups today']],action:['View appointments','/clinic-admin/appointments'],heading:'A clear view of your centre',description:'Coordinate schedules, manage your team and review the work that needs attention.'},
+ super_admin:{endpoint:'/admin/overview',title:'Your platform, connected',caption:'Organisations and platform operations.',metrics:[['clinics_total','Organisations'],['clinics_active','Active organisations'],['appointments_total','Appointments']],action:['Manage organisations','/super-admin/clinics'],heading:'Support every organisation',description:'Review organisations, manage platform access and keep operations running.'}
+};
+export default function ZeoConnectedHome({links}){
+ const {user}=useAuth(),{perms}=usePermissions();
+ const config=configs[user?.role];
+ const [data,setData]=useState(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);
+ useEffect(()=>{if(!config)return;let active=true;setData(null);setError('');api.get(config.endpoint).then(r=>{if(active)setData(r.data)}).catch(e=>{if(active)setError(apiErrorMessage(e,'Unable to load your workspace. Try again.'))});return()=>{active=false}},[config,revision]);
+ const available=links.filter(l=>!l.end&&(!l.perm||perms.has('*')||perms.has(l.perm)));
+ return <DashboardLayout links={links} title={config?.title||'Your workspace'}><p className="zc-home-caption">{config?.caption||'The tools available to your account.'}</p>{error?<section className="mg-card" role="alert"><p>{error}</p><button className="mg-btn-secondary mt-4" onClick={()=>setRevision(x=>x+1)}>Try again</button></section>:config&&!data?<section className="mg-card" role="status">Loading your workspace…</section>:<>{config&&<><div className="zc-metrics">{config.metrics.map(([key,label])=><section key={key}><span>{label}</span><strong>{data?.[key]??'—'}</strong></section>)}</div><section className="zc-action-card"><div><p>YOUR NEXT STEP</p><h2>{config.heading}</h2><span>{config.description}</span></div><Link to={config.action[1]}>{config.action[0]}<ArrowUpRight size={18}/></Link></section></>}<section className="mg-card"><div className="zc-tools-heading"><h2>Your tools</h2>{config&&<button onClick={()=>setRevision(x=>x+1)} aria-label="Refresh workspace"><RefreshCw size={18}/></button>}</div><div className="zc-tools">{available.map(l=><Link key={l.to} to={l.to}>{l.icon}<span>{l.label}</span><ArrowUpRight size={16}/></Link>)}</div>{!available.length&&<p>No additional tools are assigned to this account.</p>}</section></>}</DashboardLayout>
+}

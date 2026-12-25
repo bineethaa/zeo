@@ -1,0 +1,4 @@
+# Isolated child-scope HTTP tests; no live database or seeded credentials required.
+fastapi==0.110.1
+httpx==0.27.2
+mongomock==4.3.0

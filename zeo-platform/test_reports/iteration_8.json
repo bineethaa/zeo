@@ -1,0 +1,34 @@
+{
+  "summary": "Iter 8 security retest after SEC-004 + SEC-005 follow-up. SEC-004 fix verified end-to-end: POST /api/rbac/users without password field now returns temp_password (14 char) + must_change_password=true; login with temp_password succeeds; login with 'password123' returns 401. SEC-005 leading-whitespace variant verified: ' =wscmd|wscalc' is correctly apostrophe-prefixed in CSV export (lstrip-then-trigger-check working). All 56 prior regression tests still PASS (test_rbac.py + test_billing_iter3.py + test_assistant_and_exports.py). 14/17 security tests PASS, 1 SKIPPED (JWT_SECRET not in test env — pre-existing, not a regression), 2 FAILED — both are the SEC-002 K8s ingress override (infrastructure-only, documented in /app/memory/SECURITY.md, NOT an app-code bug).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "OPTIONS /api/* (public URL)", "issue": "SEC-002 ingress still injects 'Access-Control-Allow-Origin: *' regardless of FastAPI response. Confirmed infrastructure-level item per /app/memory/SECURITY.md — must be fixed at K8s ingress at deploy time. NOT a FastAPI-layer regression."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_security_iter4.py",
+    "/app/test_reports/pytest/iter8_security_results.xml",
+    "/app/test_reports/pytest/iter8_regression_results.xml"
+  ],
+  "action_items": [
+    "SEC-002 ingress override remains the only outstanding item — must be addressed at deploy/infrastructure time (K8s ingress should either drop its CORS handling and let FastAPI own it, or mirror the same allowlist). No further app-code change required."
+  ],
+  "critical_code_review_comments": [
+    "rbac_routes.py:49 — confirmed `password: Optional[str] = None`; SEC-004 closure verified at the API level.",
+    "export_routes.py:18-25 — _safe_cell now uses lstrip() before trigger check; verified by leading-whitespace test.",
+    "test_security_iter4.py has class-scoped fixture defined as instance method — pytest 10 deprecation warning. Cosmetic; convert to @classmethod when convenient.",
+    "test_security_iter4.py::test_token_missing_iss_rejected always skipped because JWT_SECRET is not in the test runner env (only in supervisor env). Consider sourcing /app/backend/.env in the pytest invocation so iss enforcement gets actual coverage."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_security_iter4.py (added test_patients_csv_neutralizes_formula_with_leading_whitespace)"
+  ],
+  "success_rate": {"backend": "100% on app-code (14/14 app-fixable security tests + 56/56 regression). 2 ingress-layer CORS tests still red but documented as infra-only.", "frontend": "skipped per request"},
+  "test_credentials": "Used /app/memory/test_credentials.md (superadmin@medigenie.in, admin@sunrise.in, admin@citydental.in, anjali@sunrise.in, arjun@example.com — all password123).",
+  "seed_data_creation": "Created 2 TEST_sec4_* RBAC users + 2 sunrise patients ('=cmd|calc' and ' =wscmd|wscalc') for CSV injection coverage. All use TEST_/marker prefixes for easy cleanup.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "SEC-004 and SEC-005 are fully closed at the app layer. The only remaining red item (SEC-002 CORS) is a K8s ingress override that cannot be fixed from FastAPI — see /app/memory/SECURITY.md. For future runs: `pytest tests/test_security_iter4.py tests/test_rbac.py tests/test_billing_iter3.py tests/test_assistant_and_exports.py -n 0 -v`. Keep the unique-per-module X-Forwarded-For fixture pattern to avoid rate-limit cross-contamination.",
+  "rca of the issue": "SEC-004 root cause was Pydantic default 'password123' on UserInput.password — when the client omitted the field, the model populated the default, so `raw_password = payload.password or generate_temp_password()` always took the left branch and `must_change_password = not bool(payload.password)` always evaluated False. Fix: change default to None. Verified: omitting password now triggers generate_temp_password() and the response surfaces a 14-char temp_password. SEC-005 leading-whitespace bypass was caused by _safe_cell only checking the raw first character against formula triggers; an attacker name beginning with a space + '=' would skip the apostrophe prefix while Excel would still re-evaluate. Fix: lstrip() then check trigger. Verified end-to-end via export CSV."
+}

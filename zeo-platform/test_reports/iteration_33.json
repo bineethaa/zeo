@@ -1,0 +1,40 @@
+{
+  "summary": "Tested all 4 iteration-33 backlog items (async calendar sync worker, webhook replay dashboard, doctor iCal subscription, clinic admin subscription self-upgrade) plus the appointment CRUD regression, via 20 automated pytest tests (9 pre-existing + 11 new, all passing) and full Playwright UI click-through for every feature. FEATURE 1: appointment create/update/cancel via both /api/appointments and /api/clinic/appointments-x (module router, 4 call sites: create, status-update, module PATCH, module cancel) all return fast (<5s) and correctly create a calendar_sync_jobs document with attempts=1 and status in {success,skipped,failed,exhausted} - confirmed non-blocking async behavior end-to-end, no 500s or hangs; receptionist1 and doctor1 (allowed creator roles) can still book. FEATURE 2: Webhook Events dashboard verified via UI (super admin) - table renders correctly, Provider/Status filters work (tested razorpay vs stripe filter correctly hides/shows rows), Refresh button present, eye icon opens a formatted-JSON payload modal, and Replay button correctly transitions a synthetic failed webhook_events doc to 'processed' (both via UI click and via direct API test with a linked payment_transaction whose status moved to 'succeeded'); non-super-admin (clinicadmin1) gets 403 on GET /api/admin/webhooks/events; replaying an already-processed event correctly returns 400. FEATURE 3: Doctor Calendar Subscription card on Doctor Overview shows read-only feed URL, Copy button copies to clipboard and shows 'Copied!' (verified via clipboard read-back matching), Regenerate uses a native browser confirm() (auto-accepted, correctly warns/works) and rotates the token so the URL changes and the OLD feed URL now 404s while the NEW one is fetchable unauthenticated and returns valid 'BEGIN:VCALENDAR'...'END:VCALENDAR' text; doctor1 gets 403 trying to view or regenerate doctor2's ical-token (cross-doctor isolation confirmed). FEATURE 4: Clinic Admin 'Plan & Subscription' page correctly shows current plan=Enterprise, 51 features, and only Starter/Growth/Pro as switchable cards (Enterprise/Legacy correctly hidden from self-serve). Clicking 'Switch to Growth' opens a modal listing every feature that 'will disable' (compares Enterprise vs Growth feature sets) and a Reason textbox; submitting with an EMPTY reason is silently blocked (modal stays open, no crash) while submitting with a reason filled succeeds, updates the current-plan card to Growth immediately with a success toast, and the Growth card becomes a disabled 'Current Plan' button. Tenant isolation confirmed: clinicadmin1 gets 403 on both GET and POST change-plan for clinicadmin2's clinic_id. Restored clinicadmin1's plan back to Enterprise (plan_57f05b29a232) via direct API call after testing (verified via UI reload) to preserve the demo baseline, exactly as requested. Regression check: appointments-x module router PATCH/cancel endpoints and the main appointment_routes.py create/status-update endpoints all work correctly post-refactor; Appointments list UI page loads cleanly with existing seeded data, no console crash errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Clinic Admin > Plan & Subscription > Switch plan modal", "issues": ["'Confirm Switch' button is not visually disabled when the Reason field is empty (is_disabled()=False), even though submission is correctly blocked server/client-side (modal stays open, no crash, no silent success). Minor UX polish: disabling the button and/or showing an inline 'Reason is required' message would make the required-field behavior more discoverable to users instead of it looking like a no-op click."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter33_worker_replay_upgrade.py",
+    "/app/backend/tests/test_iter33_appointment_regression_webhook_replay.py",
+    "/app/test_reports/pytest/iter33_worker_replay_upgrade.xml"
+  ],
+  "action_items": [
+    "(Very minor, optional) Add a visual disabled state or inline validation message on the 'Confirm Switch' button in ClinicBillingPage.jsx when the reason field is empty, instead of relying on a silent no-op click."
+  ],
+  "critical_code_review_comments": [
+    "enqueue_calendar_sync() correctly decouples the HTTP response from the actual Google Calendar call via asyncio.create_task - verified request latency stays well under 5s and a calendar_sync_jobs record with attempts=1 is always created, matching the intended fire-and-forget queue design.",
+    "replay_webhook_event() correctly guards against replaying non-failed events (raises ValueError -> 400), preventing double-application of an already-processed webhook - verified via test_replay_already_processed_event_is_rejected.",
+    "_authorize_doctor_self_or_staff() in doctor_module_routes.py correctly scopes iCal token access to (a) the doctor themselves or (b) clinic staff with doctors.view AND matching clinic_id - cross-doctor and cross-clinic 403s confirmed.",
+    "_ensure_own_clinic_or_super() tenant guard on subscriptions_routes.py confirmed working for both GET and POST change-plan across two different clinics (clinicadmin1 vs clinicadmin2) - no cross-tenant subscription leakage.",
+    "GET /api/subscriptions/plans correctly filters out status!=active and visibility=='private' plans (Enterprise, Legacy excluded; Starter/Growth/Pro shown) - confirmed both via API and rendered UI.",
+    "No dangling TEST_ data left in DB after this session (appointments, patients, webhook_events all cleaned up); clinicadmin1's subscription was verified restored to Enterprise plan_id=plan_57f05b29a232 matching the pre-test baseline."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter33_appointment_regression_webhook_replay.py"
+  ],
+  "success_rate": {"backend": "100% (20/20 automated pytest pass: 9 pre-existing + 11 new)", "frontend": "100% (all 4 features click-tested end-to-end, no blocking bugs found)"},
+  "test_credentials": "Used /app/memory/test_credentials.md as-is: password MediGenie@Test2026! for superadmin1, clinicadmin1, clinicadmin2, doctor1, doctor2, receptionist1.",
+  "seed_data_creation": "All TEST_ prefixed synthetic data (appointments, patients, calendar_sync_jobs, webhook_events, payment_transactions) created during testing was deleted afterward - verified 0 leftover TEST_ documents in all four collections. clinicadmin1's subscription plan was changed to Growth during UI testing and explicitly restored back to Enterprise (plan_57f05b29a232) via API immediately after, then re-verified via UI reload.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All 4 iteration-33 features (calendar sync worker/retry queue, webhook replay dashboard, doctor iCal subscription, clinic admin self-upgrade) are fully verified working end-to-end (backend API + UI + tenant isolation + permission gating). Appointment CRUD regression across both routers (appointment_routes.py and appointments_module_routes.py, all 4 enqueue_calendar_sync call sites touched) confirmed working with no breakage. Doctor1's ical_token was regenerated twice during testing (once via API test, once via UI test) - this is expected/harmless since it's a new feature with no prior baseline to preserve, but the LATEST token in DB is the one currently active and demo-usable. Prior features (RBAC roles iteration_31, Website CMS iteration_32) were not retested per the review scope (low regression risk, different files touched) - no regression signals observed incidentally (Roles & Permissions and Website nav links loaded fine in sidebar during this session's navigation).",
+  "rca_of_the_issue": "No bugs found. Only a very minor UX polish note (Confirm Switch button not visually disabled without a Reason) which does not block functionality and is optional to fix."
+}

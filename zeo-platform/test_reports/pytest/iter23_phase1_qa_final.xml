@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="65" failures="5" skipped="0" tests="75" time="2.698" timestamp="2026-06-28T14:39:50.990768+00:00" hostname="agent-env-cf08e2e8-20e7-476d-86d1-4f4650f9fb88"><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_valid_login_super_admin" time="0.359" /><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_valid_login_clinic_admin" time="0.269" /><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_valid_login_doctor" time="0.270" /><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_valid_login_receptionist" time="0.043"><failure message="assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">tests/test_iter23_phase1_qa.py:99: in test_valid_login_receptionist
+    assert r.status_code == 200
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_valid_login_patient" time="0.046"><failure message="assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">tests/test_iter23_phase1_qa.py:104: in test_valid_login_patient
+    assert r.status_code == 200
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_invalid_login_wrong_password" time="0.046"><failure message="assert 429 == 401&#10; +  where 429 = &lt;Response [429]&gt;.status_code">tests/test_iter23_phase1_qa.py:113: in test_invalid_login_wrong_password
+    assert r.status_code == 401
+E   assert 429 == 401
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_invalid_login_nonexistent_user" time="0.046"><failure message="assert 429 == 401&#10; +  where 429 = &lt;Response [429]&gt;.status_code">tests/test_iter23_phase1_qa.py:121: in test_invalid_login_nonexistent_user
+    assert r.status_code == 401
+E   assert 429 == 401
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_auth_me_endpoint" time="0.042"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_auth_me_without_token" time="0.066" /><testcase classname="tests.test_iter23_phase1_qa.TestAuth" name="test_logout" time="0.053"><failure message="AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">tests/test_iter23_phase1_qa.py:139: in test_logout
+    token, _ = login(session, SUPER_ADMIN)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_overview_endpoint" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_dashboard_stats_endpoint" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_renewals_widget" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_charts_clinics_growth" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_charts_revenue_trend" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_charts_plan_distribution" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSuperAdminDashboard" name="test_charts_status_distribution" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_list_clinics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_search_clinics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_filter_clinics_by_status" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_filter_clinics_include_deleted" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_clinic_detail" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_create_clinic" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_update_clinic" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_toggle_clinic_status" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestClinicsModule" name="test_clinic_notes_crud" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_list_plans" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_list_public_plans" time="0.043" /><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_get_plan_detail" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_feature_catalog" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_create_plan" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_clone_plan" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPricingPlans" name="test_set_plan_visibility" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSubscriptions" name="test_get_clinic_subscription" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSubscriptions" name="test_change_plan" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSubscriptions" name="test_suspend_reactivate_flow" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestSubscriptions" name="test_ai_usage_summary" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_list_users" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_list_users_with_filters" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_list_users_include_deleted" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_get_user_detail" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_create_user" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_reset_password" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_resend_otp_stub" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_resend_invite_stub" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestPlatformUsers" name="test_last_super_admin_guard" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_list_roles" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_list_permissions_catalog" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_role_templates" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_create_role" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_clone_role" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_system_role_cannot_be_edited" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_system_role_cannot_be_deleted" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestRolesPermissions" name="test_my_effective_permissions" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuditLogs" name="test_list_audit_logs" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuditLogs" name="test_audit_logs_with_filters" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuditLogs" name="test_audit_logs_date_filter" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuditLogs" name="test_audit_log_detail" time="0.001"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuditLogs" name="test_audit_log_filters_meta" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestAuditLogs" name="test_auth_diagnostics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_clinic_admin_cannot_access_admin_overview" time="0.045"><error message="failed on setup with &quot;AssertionError: Login failed for admin@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:42: in clinic_admin_token
+    token, user = login(session, CLINIC_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for admin@sunrise.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_clinic_admin_cannot_access_admin_clinics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for admin@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:42: in clinic_admin_token
+    token, user = login(session, CLINIC_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for admin@sunrise.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_clinic_admin_cannot_access_audit_logs" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for admin@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:42: in clinic_admin_token
+    token, user = login(session, CLINIC_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for admin@sunrise.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_clinic_admin_cannot_access_auth_diagnostics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for admin@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:42: in clinic_admin_token
+    token, user = login(session, CLINIC_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for admin@sunrise.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_doctor_cannot_access_admin_overview" time="0.045"><error message="failed on setup with &quot;AssertionError: Login failed for anjali@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:49: in doctor_token
+    token, user = login(session, DOCTOR)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for anjali@sunrise.in: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_doctor_cannot_access_admin_clinics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for anjali@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:49: in doctor_token
+    token, user = login(session, DOCTOR)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for anjali@sunrise.in: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_receptionist_cannot_access_admin_overview" time="0.086"><error message="failed on setup with &quot;AssertionError: Login failed for reception@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:56: in receptionist_token
+    token, user = login(session, RECEPTIONIST)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for reception@sunrise.in: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_receptionist_cannot_access_admin_clinics" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for reception@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:56: in receptionist_token
+    token, user = login(session, RECEPTIONIST)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for reception@sunrise.in: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_patient_cannot_access_admin_overview" time="0.045"><error message="failed on setup with &quot;AssertionError: Login failed for arjun@example.com: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:63: in patient_token
+    token, user = login(session, PATIENT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for arjun@example.com: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_patient_cannot_access_rbac_users" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for arjun@example.com: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:63: in patient_token
+    token, user = login(session, PATIENT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for arjun@example.com: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_patient_cannot_access_rbac_roles" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for arjun@example.com: {&quot;detail&quot;:&quot;Too many requests. Retry in 9s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:63: in patient_token
+    token, user = login(session, PATIENT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for arjun@example.com: {"detail":"Too many requests. Retry in 9s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_clinic_admin_can_access_own_clinic_rbac" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for admin@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:42: in clinic_admin_token
+    token, user = login(session, CLINIC_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for admin@sunrise.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestTenantSecurity" name="test_clinic_admin_can_access_own_clinic_roles" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for admin@sunrise.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 10s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:42: in clinic_admin_token
+    token, user = login(session, CLINIC_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for admin@sunrise.in: {"detail":"Too many requests. Retry in 10s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestBulkActions" name="test_bulk_clinic_action_validation" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase><testcase classname="tests.test_iter23_phase1_qa.TestBulkActions" name="test_bulk_user_action_validation" time="0.000"><error message="failed on setup with &quot;AssertionError: Login failed for superadmin@medigenie.in: {&quot;detail&quot;:&quot;Too many requests. Retry in 11s.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code&quot;">tests/test_iter23_phase1_qa.py:35: in super_admin_token
+    token, user = login(session, SUPER_ADMIN)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_iter23_phase1_qa.py:28: in login
+    assert r.status_code == 200, f"Login failed for {creds['email']}: {r.text}"
+E   AssertionError: Login failed for superadmin@medigenie.in: {"detail":"Too many requests. Retry in 11s."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</error></testcase></testsuite></testsuites>

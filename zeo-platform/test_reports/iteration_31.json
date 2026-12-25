@@ -1,0 +1,66 @@
+{
+  "summary": "Tested the new 'Edit existing system roles' RBAC feature (backend + frontend/E2E). Core happy-path is solid: Clinic Admin can edit a shared system role (e.g. Doctor), backend correctly creates a clinic-only override, existing users are re-pointed immediately, Clinic B stays untouched (tenant isolation verified), Super Admin role is permanently locked (400 + UI banner), Super Admin edits update the global template in place, and reset-to-default correctly restores the original state on the FIRST cycle. Automated backend suite (14/14) passes cleanly against a fresh baseline. HOWEVER, via full E2E UI testing I found and reproduced (twice, once via raw API calls and once via real browser clicks) a HIGH severity bug: editing a system role a SECOND time after it was previously reset-to-default silently no-ops (looks like success but has zero effect), and a separate frontend crash bug where saving a role edit and navigating back can throw an uncaught 404 that crashes the SPA with a full-page error overlay.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "PATCH /api/rbac/roles/{role_id}",
+        "issue": "Editing a system role that was previously customized-then-reset-to-default a second time silently fails to apply. Root cause: the `existing_override` lookup (`db.roles.find_one({'clinic_id':..,'slug':..,'is_system_role':True})`) does not filter `status != 'deleted'`, so it matches the stale soft-deleted override left behind by a prior 'Reset to default' (DELETE). The code then updates that dead doc's permissions in-place but never resets `status` back to 'active' and never re-points `user_roles` (re-pointing only happens in the brand-new-override / else branch). Result: API returns 200 with `scope:'clinic_override'` (false positive success), but `GET /rbac/roles` still shows the original global template (unchanged permission count, no override), and no user's effective permissions change. Reproduced via curl AND via real UI clicks (confirmed in DB: override doc's `status` stayed 'deleted' with updated permissions after the 2nd edit). This will bite any clinic admin who resets a role once and edits it again later — a very plausible workflow.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "permissions.py PERMISSION_CATALOG",
+        "issue": "Pre-existing (not introduced this iteration) duplicate catalog entries for encounters.create and encounters.edit (defined once near line 107-108 and again near line 285-286). Causes React 'duplicate key' console warnings and the permission matrix UI to show 'create'/'edit' twice under the Encounters module. Cosmetic/code-quality issue, not blocking."
+      },
+      {
+        "endpoint": "get_effective_permissions()",
+        "issue": "When resolving permissions via explicit `user_roles` rows, the role lookup (`db.roles.find({'role_id': {'$in': role_ids}})`) does not filter out `status:'deleted'` roles. Combined with the bug above, if a user_roles row ever points to a soft-deleted role (via the zombie-override bug, or any other edge case), that user's effective permissions silently include the deleted role's permissions with no visibility to admins. Defense-in-depth fix recommended even after the primary bug is fixed."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "RoleFormPage (frontend/src/pages/rbac/RBACPages.jsx)",
+        "issue": "After successfully saving a role edit, navigating back to the roles list (`nav(homeBase + '/roles')`) triggers a stray erroneous request `GET /api/rbac/roles/roles` (404). Root cause: `roleId` is computed as `window.location.pathname.split('/').pop()` inside the component body (not via `useParams()`), so when the URL changes to `/clinic-admin/roles` while this component instance is still mounted for one more render, `roleId` recomputes to the string `'roles'`, and the `useEffect([mode, roleId])` re-fires with a bad `roleId`, calling `GET /rbac/roles/roles` which 404s. The resulting unhandled promise rejection crashes the React app with a full-page 'Uncaught runtime errors' overlay, freezing the UI until manually reloaded — even though the underlying save succeeded.",
+        "selector": "N/A (window.location.pathname usage in RoleFormPage)",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Clinic Admin edits Doctor role a 2nd time (after a prior reset-to-default)",
+        "issue": "Save toast shows success ('Saved — a customized copy...') and the app navigates to the roles list, but the Doctor card still shows the OLD state (53 perms, SYSTEM badge, no CUSTOMIZED badge, 'Edit' not 'Reset to default') — matches the backend zombie-override bug above.",
+        "affected_selectors": ["[data-testid='save-role-btn']", "[data-testid='role-card-*']"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter31_role_edit_override.py",
+    "/app/test_reports/pytest/iter31_role_edit_override.xml"
+  ],
+  "action_items": [
+    "In update_role() (rbac_routes.py), filter the existing_override lookup by status != 'deleted' (i.e. treat a soft-deleted override as non-existent), and when reviving/creating an override, always explicitly set status:'active' and run the user_roles re-pointing (the update_many call) — not just on first creation.",
+    "Fix RoleFormPage to use react-router's useParams() (or a ref that doesn't recompute after navigation) instead of window.location.pathname.split('/').pop(), to stop the stray GET /rbac/roles/roles 404 that crashes the SPA after saving.",
+    "Defense-in-depth: add status: {'$ne':'deleted'} filter when resolving roles by role_id in get_effective_permissions().",
+    "(Pre-existing, low priority) De-duplicate the encounters.create/encounters.edit entries in PERMISSION_CATALOG to remove React duplicate-key warnings and duplicate matrix buttons."
+  ],
+  "critical_code_review_comments": [
+    "Verified via automated pytest (14/14 pass) AND live UI clicks: the FIRST-time override-creation, tenant isolation (Clinic B untouched), Super Admin lock (400 + UI banner disabling name field / hiding Save), Super Admin global-template edit, and the FIRST reset-to-default all work correctly and match the requested spec exactly.",
+    "The zombie-override bug only manifests on the *second* edit of the *same* system role by the *same clinic* after a reset — this is why the agent-reported manual curl testing (single edit + single reset) passed, but a slightly longer realistic workflow (edit → reset → edit again) breaks silently.",
+    "_ensure_can_assign_permissions()'s existing_perms grandfathering works correctly — clinic_admin could remove encounters.close from Doctor without needing to personally hold every doctor-only permission.",
+    "list_roles() dedup logic (hiding global template once a clinic override exists) works correctly for the active-override case, confirmed via UI (Doctor card only appears once)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter31_role_edit_override.py"
+  ],
+  "success_rate": {"backend": "100% (14/14 automated tests pass on clean baseline)", "frontend": "~80% (core banners/badges/locks verified visually; 1 HIGH crash bug + 1 HIGH silent-failure bug found via deeper E2E workflow testing)"},
+  "test_credentials": "Used /app/memory/test_credentials.md as-is: password MediGenie@Test2026! for all seeded accounts.",
+  "seed_data_creation": "None added; cleaned up zombie/leftover role docs (soft-deleted duplicate Doctor overrides) created during testing/reproduction directly via DB to restore clean baseline (Doctor role = global default, 53 perms, no override) for the next testing/dev agent.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "DB is currently in clean baseline state (Doctor system role = global template, 53 perms, no clinic overrides for Clinic A or B). After main agent fixes the two HIGH bugs (zombie-override status/repoint bug in update_role, and window.location.pathname bug in RoleFormPage), re-run backend/tests/test_iter31_role_edit_override.py (14 tests, all currently pass on a clean baseline) AND manually repro the 'edit -> reset -> edit again' cycle via UI to confirm the CUSTOMIZED badge + reduced permission count show up correctly the second time, and confirm no red 'Uncaught runtime errors' overlay appears after clicking Save. NOTE: the backend login endpoint has a strict rate limit (10 login attempts/min/IP) — space out repeated test runs by 60-70s to avoid 429s.",
+  "rca_of_the_issue": "Bug 1 (zombie override): update_role()'s `existing_override = await db.roles.find_one({clinic_id, slug, is_system_role: True})` omits a `status != 'deleted'` filter. delete_role() (used for 'Reset to default') only sets status='deleted' (soft delete) — it never hard-deletes the doc. So the doc persists forever as a 'zombie' that gets silently reused/mutated (but never reactivated or re-linked to users) on every subsequent edit of that same system role by that clinic. Reproduction: PATCH role (creates override, scope=clinic_override) -> DELETE override (reset, status=deleted) -> PATCH role again (same clinic, same slug) -> response still claims scope=clinic_override with 200 OK, but GET /rbac/roles shows the unmodified global template and the override's DB doc still has status='deleted'. Bug 2 (SPA crash): reproduced identically — after a successful PATCH, RoleFormPage's stale re-render computes roleId='roles' from window.location.pathname right as react-router navigates it away, firing GET /rbac/roles/roles (404), which throws an unhandled promise rejection that CRA's dev overlay catches as a full-screen blocking error."
+}

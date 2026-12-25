@@ -1,0 +1,24 @@
+{
+  "summary": "Visual verification of MediGenie mascot bug fix completed. All 4 served PNGs (/mascot/main.png 210x550, /mascot/avatar.png 277x277, /mascot/empty.png 277x277, /medigenie-logo.png 1750x625) return status 200 and have alpha=0 at all sampled corner pixels and edge mid-points (true transparent PNGs, no black background remnants). On /clinic-admin signed in as admin@sunrise.in, all 5 mascot placements render cleanly: (1) floating launcher bottom-right [80x80 white pill, mascot 46x120 contain] — no dark halo; (2) setup checklist card — clean blue genie on gradient background; (3) chat panel header avatar (46x46 inside white/95 circle); (4) empty/welcome chat state (welcome message rendered, suggestion chips appear, mascot fragments observed transparent); (5) bot identity avatar 26x26 next to each MediGenie reply inside white circle — all show only the blue genie character with no visible black square/halo. All <img alt='MediGenie mascot'> elements have computed background-color rgba(0,0,0,0) and parent containers are white or transparent. Aspect ratio preserved (main uses objectFit:contain with width:auto; avatar uses objectFit:cover on square). BUG FIX VERIFIED — PASS.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_2.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Mascot.jsx is clean and minimal; no inline backgrounds applied to <img>; objectFit logic correct.",
+    "All wrapper containers use white/transparent bg — none introduce a dark color, so any past 'dark box' visual must have come from the PNG itself, which is now confirmed fully transparent.",
+    "Suggestion (non-blocking): consider adding loading=\"lazy\" and explicit width/height on the <img> to reduce CLS on slow connections."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "100%"},
+  "test_credentials": "admin@sunrise.in / password123 (clinic_admin, Sunrise)",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "PNG transparency verified by fetching files in-browser and sampling corner pixels via canvas — all alpha=0. Visual verification via full-page screenshot of /clinic-admin and chat panel after opening. To force assistant intro/auto-open, clear localStorage keys starting with 'mg_asst_intro_' and remove 'mg_checklist_dismissed' before navigation. Auth via POST /api/auth/login -> token stored in localStorage as 'mg_token'.",
+  "rca of the issue": "Previous build used a luminance threshold to strip the black background of the source PNG which left dark fringe/halo pixels and box-like artifacts. The new flood-fill-from-edges + soft anti-alias rim pass + content-bbox crop produces a clean alpha channel where every edge-connected dark pixel is alpha=0 while interior black hair pixels (not connected to any image edge) are preserved. Verified by canvas getImageData on all served PNGs — every sampled corner returned (0,0,0,0)."
+}

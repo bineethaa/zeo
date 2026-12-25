@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 10 re-test after fix. Backend: previously-failing slice (TestClinicCrud + TestZDelete) now 5 passed / 2 skipped (the 2 skips are intentional — TestZDelete.test_delete_platform skips because the slice does not create a platform stripe; this works correctly in the full run). Wrote and ran a supplemental suite (/app/backend/tests/test_iter10_supplement.py) that exercises the full clinic_admin lifecycle (GET → POST → PUT → POST /test → DELETE) for BOTH admin@sunrise.in AND admin@citydental.in plus RBAC negatives for doctor/reception/patient and clinic_admin → /platform → all 6 passed. Frontend: clinic_admin /clinic-admin/integrations now loads cleanly — NO React runtime-error overlay, all 5 expected categories render (Payment, Email, SMS, WhatsApp, Google), AI category correctly hidden, amber 'patient payments settle directly to your account' banner visible, edit-payment-stripe opens the modal, save-setting → 'Saved' toast, test-payment-stripe → toast result rendered. Super Admin /super-admin/integrations still renders cleanly with no errors and no regression from the per-call .catch() change. RCA from iter9 is fully resolved: clinic_admin role now has clinic_integrations.* perms, frontend load() hardened with per-call .catch().",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_integrations_iter4.py",
+    "/app/backend/tests/test_iter10_supplement.py",
+    "/app/test_reports/pytest/iter10_integrations.xml",
+    "/app/test_reports/pytest/iter10_supplement.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "permissions.py:177-205 — fix is correct and idempotent (seed_rbac $sets on every boot, so the existing role doc was refreshed). Verified at API level: GET /api/integrations/clinic as admin@sunrise.in → 200 with settings + feature_gates populated.",
+    "IntegrationsCenter.jsx:31-58 — per-call .catch() hardening prevents the unhandled axios 403 from escaping to React's runtime-error overlay. Recommend extending the same pattern to other multi-endpoint Promise.all initializers (e.g., admin dashboards) as a code-quality improvement.",
+    "test_integrations_iter4.py:18 — BASE_URL falls back to a hardcoded preview URL when REACT_APP_BACKEND_URL is unset. Consider switching to fail-fast (assert env present) for prod parity, but functionally fine in the current env."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter10_supplement.py (new — explicit full-lifecycle PUT+test coverage for both clinic_admins, plus RBAC negatives)"
+  ],
+  "success_rate": {
+    "backend": "TestClinicCrud+TestZDelete: 5 passed, 2 skipped (intentional). Supplement: 6/6 passed. Full lifecycle GET/POST/PUT/POST-test/DELETE verified for sunrise + dental admins.",
+    "frontend": "100% — both /super-admin/integrations and /clinic-admin/integrations load cleanly; save + test flows work end-to-end; no React error overlay; AI hidden on clinic side; amber warning visible."
+  },
+  "test_credentials": "/app/memory/test_credentials.md — all used (superadmin@medigenie.in, admin@sunrise.in, admin@citydental.in, anjali@sunrise.in, reception@sunrise.in, arjun@example.com — all password123).",
+  "seed_data_creation": "All test fixtures use TEST_ prefix (TEST_SunriseStripe, TEST_DentalStripe, TEST_Iter10_sunrise_Stripe, TEST_Iter10_dental_Stripe). Module-scoped autouse cleanup deletes them; lifecycle tests also explicitly DELETE before exit.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iter 4 Integrations layer is GREEN. For future regressions, run: `cd /app/backend && set -a && source .env && set +a && export REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com && python -m pytest tests/test_integrations_iter4.py tests/test_iter10_supplement.py -n 0 -v`. Use -n 0 to serialize and avoid auth rate-limiter 429s. The test_iter10_supplement file covers PUT + test-by-setting_id for clinic_admin which the original iter4 suite did not exercise. Stub-only — no real provider calls.",
+  "rca of the issue": "RCA from iter9 was correct (clinic_admin role missing clinic_integrations.* slugs). Fix applied at /app/backend/permissions.py:177-205 plus the seed_rbac $set-on-boot semantics propagated to the existing role doc on restart. Frontend secondary issue (uncaught axios rejection escaping to React runtime overlay) was fixed by wrapping each Promise.all branch in its own .catch(). Both fixes verified end-to-end in this iteration."
+}

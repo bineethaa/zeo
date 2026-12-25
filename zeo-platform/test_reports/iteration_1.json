@@ -1,0 +1,42 @@
+{
+  "summary": "Backend regression suite for MediGenie executed via pytest against public BASE_URL. 36/37 tests passed (97.3%). Covered: health, JWT login for all 6 seeded roles, /auth/me with embedded clinic, register-clinic happy path + duplicate-slug 400, public clinic page, public slot generation (weekday Mon–Sat), consent=false 400 vs consent=true 200, booked-slot exclusion after booking, super-admin overview & clinics list (with admin/appointments_count/revenue), 403 for non-super on admin routes, impersonation start (verified /me swaps and returns impersonator), multi-tenant patient isolation (Sunrise vs CityDental), clinic-admin creates doctor (+ doctor can subsequently login), clinic-admin creates service, doctor lists only own encounters, doctor PATCH encounter + vitals/diagnosis/Completed + GET verify persistence, doctor creates prescription linked to encounter, doctor creates follow-up, receptionist PATCH appointment status to Checked In, receptionist POST /api/appointments with existing patient, billing invoice math (subtotal 200, tax 20, discount 5, total 215) + partial payment → Partial → settle → Paid, assistant suggestions per role, assistant /ask role-aware (super_admin total revenue, clinic_admin sales today, doctor appointments today, patient next appointment, receptionist who is waiting), patient pending-invoice query returns invoice text, all 4 role dashboards (clinic/doctor/reception/patient) return 200 with non-empty payloads. ONE CRITICAL backend bug found: super_admin cannot stop impersonation via API.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/admin/impersonate/stop",
+        "issue": "Returns 403 once impersonation is active, permanently locking the super-admin into the impersonated session. Root cause: route uses Depends(require_role('super_admin')) which runs AFTER get_current_user swaps the user to the impersonated clinic_admin (per auth.py:91-101). require_role then sees role='clinic_admin' and rejects. The endpoint body already handles `_impersonated_by` correctly but is unreachable. Repro: login super_admin -> POST /api/admin/impersonate/start -> POST /api/admin/impersonate/stop with same Bearer token => 403. Cleaned DB manually for next iteration.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix /api/admin/impersonate/stop: replace Depends(require_role('super_admin')) with Depends(get_current_user) and allow when user['role']=='super_admin' OR user.get('_impersonated_by') is set. Resolve the real super_admin id from user.get('_impersonated_by') or user['user_id'] (already done in body). Optionally also relax /me-driven dependencies for other super_admin endpoints if you want them to remain usable while impersonating.",
+    "Consider DB index on impersonation_sessions(super_admin_id, status) for performance."
+  ],
+  "critical_code_review_comments": [
+    "auth.py get_current_user silently swaps to impersonated user, which makes any super_admin endpoint guarded by require_role unreachable during impersonation (currently only /impersonate/stop is broken because other super-admin endpoints are intentionally inaccessible while impersonating).",
+    "billing_routes.py:165 — using `r.get('paid_amount')` after $lookup without $unwind works only because invoices are 1:1 with encounters; consider $unwind for safety if multiple encounters share invoice ids in future.",
+    "appointment_routes.py:35 — datetime.combine(day, start, tzinfo=timezone.utc) assumes UTC for clinic-local times. For India seed data 09:00-17:00 IST, this treats them as UTC; impacts public slot wall-clock interpretation in non-UTC contexts. Not a test failure today but a latent timezone bug.",
+    "admin_routes.py:217 stop_impersonation signature has unused 'user_id_param' query param. Either remove or document.",
+    "auth.py JWT_SECRET defaults to dev string; OK for now but flag for prod.",
+    "encounter_routes.py:67 list_encounters: when role==patient, the earlier `flt` set with clinic_id is overwritten — correct, but pattern fragile; consider explicit branching at top.",
+    "Several routes (clinic_routes.py update_patient/profile, encounter PATCH) accept raw dict payloads with allowlist filtering — fine, but inconsistent with Pydantic-validated routes elsewhere."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (new — comprehensive pytest suite)",
+    "/app/backend/tests/__init__.py (new — empty init)"
+  ],
+  "success_rate": {"backend": "97.3% (36/37)", "frontend": "N/A (backend-only run)"},
+  "test_credentials": "All seeded users password123: superadmin@medigenie.in, admin@sunrise.in, admin@citydental.in, anjali@sunrise.in, reception@sunrise.in, arjun@example.com (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "No new seeds. Tests create disposable artefacts each run: 1 registered clinic (testclinic-<rand>), 1 doctor user (doc+<rand>@sunrise.in), 1 service (Test-Svc-<rand>), 1 public-booking patient (+91 99XXXXXXXX), 1 invoice + 2 payments, 1 prescription + 1 follow-up. None of these affect role-isolation assertions in subsequent runs.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com python -m pytest backend/tests/backend_test.py -v. IMPORTANT: if impersonation/stop bug remains and any prior run failed, an active impersonation_sessions row may leave the super_admin stuck — manual cleanup snippet used: `await db.impersonation_sessions.update_many({'status':'active'}, {'$set':{'status':'ended'}})`. DB has been cleaned at end of this iteration. After main-agent fix, re-run TestSuperAdmin::test_impersonation_start_me_stop to verify. Frontend not tested in this iteration (testing_type=backend only).",
+  "rca of the issue": "auth.get_current_user transparently substitutes the impersonated user when an active impersonation_sessions row exists. Endpoints gated by require_role('super_admin') therefore see role='clinic_admin' and 403. Only /impersonate/stop is meaningfully broken because the route body is already designed to handle the impersonated case (it reads user['_impersonated_by']). Fix: change dependency to get_current_user and add inline check `if user.get('role') != 'super_admin' and not user.get('_impersonated_by'): raise 403`. Mitigation already applied: ran a one-off DB update to end stuck active impersonation sessions; no app code changed by testing agent."
+}

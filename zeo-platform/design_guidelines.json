@@ -1,0 +1,164 @@
+{
+  "theme": "LIGHT",
+  "archetype": "1 (Organic & Earthy)",
+  "brand": {
+    "name": "MediGenie",
+    "tagline": "Your Healthcare Buddy",
+    "vibe": "clean, modern, friendly, magical"
+  },
+  "colors": {
+    "primary": {
+      "DEFAULT": "#2090CF",
+      "medical_blue": "#2090CF",
+      "genie_blue": "#00A2E8",
+      "health_green": "#66C32C",
+      "magic_gold": "#F4B000",
+      "navy": "#0A1E3A"
+    },
+    "background": {
+      "DEFAULT": "#F8FAFC",
+      "secondary": "#F3F8FA",
+      "white": "#FFFFFF"
+    },
+    "gradients": {
+      "primary": "linear-gradient(135deg, #2090CF 0%, #00A2E8 100%)",
+      "healing": "linear-gradient(135deg, #00A2E8 0%, #66C32C 100%)",
+      "magical": "linear-gradient(135deg, #F4B000 0%, #FFE08A 100%)"
+    },
+    "status_badges": {
+      "Scheduled": {
+        "bg": "#E0F2FE",
+        "text": "#0284C7",
+        "border": "#BAE6FD"
+      },
+      "Confirmed": {
+        "bg": "#DBEAFE",
+        "text": "#1D4ED8",
+        "border": "#BFDBFE"
+      },
+      "Checked_In": {
+        "bg": "#F3E8FF",
+        "text": "#7E22CE",
+        "border": "#E9D5FF"
+      },
+      "In_Consultation": {
+        "bg": "#FEF3C7",
+        "text": "#D97706",
+        "border": "#FDE68A"
+      },
+      "Completed": {
+        "bg": "#DCFCE7",
+        "text": "#15803D",
+        "border": "#BBF7D0"
+      },
+      "Cancelled": {
+        "bg": "#FEE2E2",
+        "text": "#B91C1C",
+        "border": "#FECACA"
+      },
+      "No_Show": {
+        "bg": "#F1F5F9",
+        "text": "#475569",
+        "border": "#E2E8F0"
+      }
+    }
+  },
+  "typography": {
+    "headings": {
+      "fontFamily": "Plus Jakarta Sans, sans-serif",
+      "weights": ["600", "700", "800"],
+      "tracking": "tracking-tight"
+    },
+    "body": {
+      "fontFamily": "DM Sans, sans-serif",
+      "weights": ["400", "500", "600"],
+      "tracking": "tracking-normal"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-navy",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight text-navy",
+      "body": "text-base text-slate-600 leading-relaxed",
+      "small": "text-sm text-slate-500",
+      "label": "text-xs font-semibold tracking-wider uppercase text-slate-400"
+    }
+  },
+  "components": {
+    "cards": {
+      "base": "bg-white rounded-2xl border border-slate-100 shadow-sm p-6",
+      "interactive": "hover:shadow-md transition-shadow duration-200 cursor-pointer",
+      "glass": "bg-white/80 backdrop-blur-xl border border-white/40 shadow-sm rounded-3xl"
+    },
+    "buttons": {
+      "primary": "bg-gradient-to-r from-[#2090CF] to-[#00A2E8] text-white rounded-xl px-6 py-3 font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all",
+      "secondary": "bg-white text-[#2090CF] border-2 border-[#E0F2FE] rounded-xl px-6 py-3 font-semibold hover:bg-[#F3F8FA] transition-colors",
+      "ghost": "text-slate-600 hover:bg-slate-100 rounded-xl px-4 py-2 font-medium transition-colors"
+    },
+    "inputs": {
+      "base": "w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm focus:bg-white focus:border-[#2090CF] focus:ring-2 focus:ring-[#2090CF]/20 transition-all",
+      "label": "block text-sm font-medium text-slate-700 mb-1.5"
+    },
+    "mascot_svg_placeholder": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M24 4C16 4 10 10 10 18C10 24 14 28 16 34C17 37 14 42 14 42C14 42 20 44 24 44C28 44 34 42 34 42C34 42 31 37 32 34C34 28 38 24 38 18C38 10 32 4 24 4Z\" fill=\"url(#genie-grad)\"/><path d=\"M20 22H28M24 18V26\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"14\" r=\"2\" fill=\"white\"/><circle cx=\"30\" cy=\"14\" r=\"2\" fill=\"white\"/><defs><linearGradient id=\"genie-grad\" x1=\"10\" y1=\"4\" x2=\"38\" y2=\"44\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#2090CF\"/><stop offset=\"1\" stop-color=\"#00A2E8\"/></linearGradient></defs></svg>"
+  },
+  "layouts": {
+    "marketing": {
+      "nav": "fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-100",
+      "hero": "pt-32 pb-20 px-6 lg:px-8 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center",
+      "features": "py-24 bg-[#F3F8FA] px-6 lg:px-8",
+      "spacing": "gap-8 lg:gap-16"
+    },
+    "dashboard": {
+      "sidebar": "fixed left-0 top-0 h-screen w-64 bg-navy text-white flex flex-col border-r border-slate-800",
+      "topbar": "fixed top-0 left-64 right-0 h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 z-40",
+      "content": "ml-64 mt-16 p-8 min-h-[calc(100vh-4rem)] bg-[#F8FAFC]",
+      "grid": "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+    },
+    "booking_flow": {
+      "container": "max-w-3xl mx-auto pt-24 pb-12 px-6",
+      "stepper": "flex items-center justify-between mb-12 relative",
+      "card": "bg-white rounded-3xl shadow-sm border border-slate-100 p-8 md:p-12"
+    }
+  },
+  "specific_ui_elements": {
+    "floating_assistant": {
+      "container": "fixed bottom-6 right-6 z-50",
+      "button": "w-16 h-16 rounded-full bg-gradient-to-r from-[#F4B000] to-[#FFE08A] shadow-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform",
+      "panel": "absolute bottom-20 right-0 w-80 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden",
+      "header": "bg-gradient-to-r from-[#2090CF] to-[#00A2E8] p-4 text-white flex items-center gap-3"
+    },
+    "impersonation_banner": {
+      "container": "fixed top-0 left-0 w-full bg-[#F4B000] text-navy font-semibold text-sm py-2 px-4 flex items-center justify-center z-[60] shadow-sm",
+      "adjustment": "body { padding-top: 40px; }"
+    }
+  },
+  "media": {
+    "images": {
+      "hero_marketing": "https://images.pexels.com/photos/7579831/pexels-photo-7579831.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "consultation_feature": "https://images.unsplash.com/photo-1758691461935-202e2ef6b69f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxmcmllbmRseSUyMGRvY3RvciUyMHBhdGllbnQlMjBjb25zdWx0YXRpb24lMjBjbGluaWN8ZW58MHx8fHwxNzgyNTQxNDQzfDA&ixlib=rb-4.1.0&q=85",
+      "clinic_reception": "https://images.unsplash.com/photo-1764727291644-5dcb0b1a0375?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBjbGVhbiUyMGhvc3BpdGFsJTIwcmVjZXB0aW9ufGVufDB8fHx8MTc4MjU0MTQ0M3ww&ixlib=rb-4.1.0&q=85",
+      "patient_mobile_app": "https://images.unsplash.com/photo-1713865470192-efd903813197?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwxfHxoYXBweSUyMHBhdGllbnQlMjBtb2JpbGUlMjBib29raW5nJTIwYXBwfGVufDB8fHx8MTc4MjU0MTQ0M3ww&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "motion_and_interactions": {
+    "hover": "transform transition-all duration-200 hover:-translate-y-1 hover:shadow-md",
+    "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500",
+    "list_stagger": "animate-in fade-in slide-in-from-bottom-2 duration-300 stagger-1"
+  },
+  "states": {
+    "empty": "flex flex-col items-center justify-center p-12 text-center text-slate-500. Use mascot SVG in grayscale or low opacity here.",
+    "loading": "animate-pulse bg-slate-100 rounded-xl",
+    "error": "bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 flex items-center gap-3"
+  },
+  "testing": {
+    "rules": "All interactive and key informational elements MUST include a data-testid attribute in kebab-case, representing the role (e.g., data-testid='login-submit-button', data-testid='appointment-card')."
+  },
+  "instructions_to_main_agent": [
+    "Use standard Tailwind CSS classes mapping to the color palette provided (e.g., bg-[#2090CF]).",
+    "Use Plus Jakarta Sans for headings and DM Sans for body text.",
+    "Implement the floating MediGenie assistant on all dashboard and patient portals at the bottom right.",
+    "For cards in the dashboard, stick to 16-24px border radius (`rounded-2xl` or `rounded-3xl`) with soft shadows.",
+    "Implement data-testid attributes on all interactive elements as strictly requested.",
+    "All marketing sections should be built with HTML and Tailwind; avoid rigid Shadcn sections for marketing to maintain creative layout. Dashboards must use Shadcn heavily customized with these radiuses and colors.",
+    "Use the provided Mascot SVG placeholder until the real one is provided."
+  ]
+}

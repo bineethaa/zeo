@@ -1,0 +1,116 @@
+{
+  "summary": "Phase 5 QA Sprint - Integration Settings with mocked providers. Fixed security bug (clinic admin could test platform settings). All 37 backend tests pass. Frontend UI verified for Super Admin and Clinic Admin integration pages.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter27_phase5_integrations.py",
+    "/app/test_reports/pytest/iter27_phase5_integrations.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "FIXED: Security bug in /api/integrations/test - clinic admin could test platform settings. Added permission check for platform_integrations.test when testing platform-scope settings.",
+    "Credentials are properly encrypted at rest using Fernet encryption (crypto_helper.py)",
+    "Secret fields are masked in API responses using mask_credentials function",
+    "Audit logs properly mask secret values before storing",
+    "Webhook endpoints are publicly accessible (required for provider callbacks) but log events with stubbed status",
+    "Feature gates properly control clinic access to custom integrations based on plan"
+  ],
+  "updated_files": [
+    "/app/backend/routes/integrations_routes.py",
+    "/app/backend/tests/test_iter27_phase5_integrations.py"
+  ],
+  "success_rate": {
+    "backend": "100% (37/37 tests passed)",
+    "frontend": "100% (all integration pages working correctly)"
+  },
+  "test_credentials": "Used credentials from /app/memory/test_credentials.md",
+  "seed_data_creation": "Created TEST_Phase5_Stripe platform integration setting for testing",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Phase 5 integration settings testing complete. All CRUD operations, security boundaries, credential masking, webhook stubs, and audit logging verified. Security fix applied: clinic admin now blocked from testing platform integration settings.",
+  "rca_of_the_issue": {
+    "issue": "Clinic Admin could test platform integration settings",
+    "root_cause": "In integrations_routes.py test_connection endpoint, the code only checked for clinic-scope cross-tenant access but did not verify that clinic admins cannot test platform-scope settings",
+    "fix_applied": "Added permission check: if doc['owner_type'] == 'platform' and user doesn't have platform_integrations.test permission, return 403",
+    "verification": "All 37 tests pass including test_cross_tenant_test_connection_blocked"
+  },
+  "features_tested": {
+    "integration_catalog": {
+      "list_providers": "PASS - Returns all provider categories and field definitions",
+      "no_secrets_exposed": "PASS - Only field names, no actual values"
+    },
+    "platform_integrations_super_admin": {
+      "list_settings": "PASS - Super Admin can list platform integrations",
+      "create_setting": "PASS - Can create new platform integration (Stripe)",
+      "update_setting": "PASS - Can update existing settings",
+      "credentials_masked": "PASS - Secret fields show masked values (•••)",
+      "test_connection": "PASS - Stub returns success/failed based on credential shape",
+      "delete_setting": "PASS - Can delete integration settings"
+    },
+    "clinic_integrations_clinic_admin": {
+      "list_settings": "PASS - Clinic Admin can list their clinic's integrations",
+      "feature_gates": "PASS - Response includes plan-based feature gates",
+      "credentials_masked": "PASS - Secret fields masked in response",
+      "clinic_isolation": "PASS - Cannot see other clinic's settings"
+    },
+    "security": {
+      "clinic_admin_blocked_from_platform": "PASS - 403 on /api/integrations/platform",
+      "clinic_admin_cannot_create_platform": "PASS - 403 on POST /api/integrations/platform",
+      "clinic_admin_cannot_test_platform": "PASS - 403 on testing platform setting_id (FIXED)",
+      "doctor_blocked": "PASS - 403 on both platform and clinic integrations",
+      "patient_blocked": "PASS - 403 on both platform and clinic integrations",
+      "clinic_isolation": "PASS - Different clinics cannot see each other's settings",
+      "unauthenticated_blocked": "PASS - All integration endpoints require auth"
+    },
+    "webhook_endpoints": {
+      "stripe_platform": "PASS - Accepts POST, returns stubbed response with event_id",
+      "stripe_clinic": "PASS - Accepts POST with clinic_id, logs event",
+      "razorpay_platform": "PASS - Accepts POST, stubbed",
+      "razorpay_clinic": "PASS - Accepts POST, stubbed",
+      "twilio_status": "PASS - Accepts POST, stubbed",
+      "google_calendar": "PASS - Accepts POST, stubbed",
+      "no_secrets_echoed": "PASS - Webhook responses don't echo payload secrets",
+      "publicly_accessible": "PASS - No auth required (for provider callbacks)"
+    },
+    "webhook_base_url": {
+      "super_admin_can_set": "PASS - Can update webhook base URL",
+      "validation": "PASS - Rejects invalid URLs (must start with http/https)",
+      "clinic_admin_blocked": "PASS - 403 for clinic admin"
+    },
+    "audit_logs": {
+      "super_admin_view": "PASS - Can view all audit logs",
+      "records_actions": "PASS - Create/update/test actions logged",
+      "masks_secrets": "PASS - Secret values masked in old_values/new_values",
+      "clinic_isolation": "PASS - Clinic admin only sees own clinic's logs"
+    },
+    "test_connection_stubs": {
+      "stripe_valid_creds": "PASS - Returns success for sk_test_* keys",
+      "stripe_invalid_creds": "PASS - Returns failed with hint",
+      "razorpay_valid_creds": "PASS - Returns success for rzp_test_* keys",
+      "email_valid_creds": "PASS - Returns success if api_key present",
+      "no_creds": "PASS - Returns failed with 'No credentials saved yet'"
+    },
+    "frontend_ui": {
+      "super_admin_page": "PASS - Shows all provider categories, edit/test buttons, webhook URLs",
+      "clinic_admin_page": "PASS - Shows clinic integrations with patient payment warning",
+      "settings_modal": "PASS - Shows masked credentials, mode selector, save/cancel",
+      "doctor_blocked": "PASS - Redirected to doctor dashboard"
+    }
+  },
+  "mocked_apis": {
+    "has_mocked_apis": true,
+    "mocked_apis_list": [
+      "Stripe/Razorpay provider calls - stub_test_connection returns deterministic response based on credential shape",
+      "Resend/SendGrid/Twilio/WhatsApp provider calls - _send_stub logs to notification_logs with stubbed_sent status",
+      "Google provider calls - CalendarSyncService.create_event_stub returns stubbed_created",
+      "Webhook dispatch processing - All webhooks log to webhook_events with received_stub status"
+    ]
+  }
+}

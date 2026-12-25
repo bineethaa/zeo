@@ -1,0 +1,55 @@
+{
+  "summary": "Iteration 1 RBAC backend regression executed via pytest against public BASE_URL. 21/26 (80.8%) RBAC tests passed; previous iteration_1 backend regression (auth, billing, assistant, dashboards, multi-tenant) is unaffected. ONE root-cause bug found: clinic_admin's DEFAULT_ROLE_PERMISSIONS in /app/backend/permissions.py is missing users.delete, users.restore and roles.delete — so all DELETE+restore endpoints on /api/rbac/roles and /api/rbac/users return 403 to clinic_admin, even though the iteration spec explicitly requires those to work. This cascades into 5 test failures and a missing audit-log entry (role_delete never fires).",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "DELETE /api/rbac/users/{id}, POST /api/rbac/users/{id}/restore, DELETE /api/rbac/roles/{id}",
+        "issue": "clinic_admin returns 403 from require_permission('users.delete'|'users.restore'|'roles.delete') because /app/backend/permissions.py DEFAULT_ROLE_PERMISSIONS['clinic_admin'] DOES NOT list those three slugs. Spec ('clinic_admin soft-deletes user, restores user, deletes custom role') is not satisfied. Verified directly: `users.delete -> False`, `users.restore -> False`, `roles.delete -> False`. Repro: login admin@sunrise.in -> DELETE /api/rbac/users/<any-own-clinic-user> -> 403 Missing permission: users.delete.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/rbac/permissions",
+        "issue": "Response does not honour 'scope' filtering for clinic admins — platform-only permissions (clinics.create, subscriptions.edit, cms.edit, impersonation.*) are returned in the catalog for a clinic_admin caller. Acceptable for UI to render-disabled, but consider filtering server-side to avoid leaking platform-scope action names."
+      },
+      {
+        "endpoint": "auth login response key",
+        "issue": "POST /api/auth/login returns {token, user} not {access_token}. Not a regression but iteration spec wording mentions 'JWT' generically; ensure documentation/frontend aligned."
+      }
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_rbac.py",
+    "/app/test_reports/pytest/rbac_results.xml"
+  ],
+  "action_items": [
+    "Add 'users.delete', 'users.restore', 'roles.delete' to DEFAULT_ROLE_PERMISSIONS['clinic_admin'] in /app/backend/permissions.py (and re-run seed_rbac.py so existing seeded clinic_admin Role docs pick up the new slugs — or run a one-shot db.roles.update_many({slug:'clinic_admin', is_system_role:True}, {$addToSet:{permissions:{$each:[...]}}})).",
+    "Re-run /app/backend/tests/test_rbac.py — the 5 failing tests (test_delete_system_role_400, test_clone_role_from_template, test_create_update_delete_restore_user, test_cannot_delete_self, test_role_and_user_actions_logged) should all turn green once the permission gap is fixed.",
+    "Optionally also add 'patients.delete'/'patients.restore' to receptionist or any operational role you want to allow restoring/deleting from — currently only clinic_admin (post-fix) will own those. Not required for this iteration.",
+    "Carry-over from iteration_1: /api/admin/impersonate/stop still 403 once impersonation active (require_role('super_admin') runs AFTER user-swap in get_current_user). Independent of this iteration but unresolved."
+  ],
+  "critical_code_review_comments": [
+    "permissions.py:142 — clinic_admin permission list is hand-maintained; lacking users.delete/users.restore/roles.delete is a silent mismatch with the rbac_routes endpoints that exist. Consider a unit test that asserts every endpoint's require_permission slug is granted to at least clinic_admin (catches drift automatically).",
+    "rbac_routes.py:307 — create_user does NOT validate the role exists, that role belongs to actor's clinic, nor that the role's permissions are a subset of actor's. An attacker with users.create could assign an arbitrary role_id (e.g. a system role with elevated perms) and escalate. Recommend filtering role_ids: role must be is_system_role OR role.clinic_id == actor.clinic_id, AND its permissions ⊆ actor's effective permissions.",
+    "rbac_routes.py:120 — On create_role, role_type='platform' check uses 'and not user.get(\"_impersonated_by\")' which is correct, but the same guard is NOT applied to clone_role (line 200): a clinic_admin can technically clone the super_admin template into their own clinic — perms are then filtered to their effective set so impact is contained, but cloning *names* like 'super_admin' into a clinic role is confusing UX. Consider rejecting clones from platform-scope templates for non-platform users.",
+    "rbac_routes.py:262 — list_users uses {'deleted_at': {'$exists': False}} for default filter. Users created before the field was added are correctly returned, but if any prior soft-delete set deleted_at=None instead of removing the field, they'd be hidden. Safer: {'$or':[{'deleted_at':{'$exists':False}},{'deleted_at':None}]}.",
+    "export_routes.py:19 — datetime.utcnow() is deprecated in Py3.12+. Use datetime.now(timezone.utc).strftime(...).",
+    "export_routes.py:51 export_appointments — N+1 lookup of patient/doctor/service per row will be slow for large clinics. Use $lookup aggregation or pre-bulk-fetch into dicts.",
+    "rbac_routes.py:308 — duplicate-email check uses email.lower() on the candidate but the existing DB row may have been inserted with mixed-case (legacy). Add an index `users.email` lowercase or normalise on insert globally.",
+    "rbac_routes.py:241 _user_public — emits 'role' (legacy string). Good for UI back-compat but document this is the fallback role, not the effective set.",
+    "permissions.py:115 all_permission_slugs() recomputed on every call — minor; cache as module-level constant.",
+    "rbac_routes.py whole file ~426 lines — split into roles_routes.py + users_routes.py + permissions_routes.py to stay under the 700-line guideline and improve focus."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_rbac.py (new — RBAC iteration-1 pytest suite, 26 tests)"
+  ],
+  "success_rate": {"backend": "80.8% RBAC (21/26); existing regression unchanged from iteration_1 97.3%", "frontend": "N/A (backend-only run)"},
+  "test_credentials": "Used /app/memory/test_credentials.md: superadmin@medigenie.in, admin@sunrise.in, admin@citydental.in, anjali@sunrise.in, reception@sunrise.in, arjun@example.com — all password123.",
+  "seed_data_creation": "Tests are self-cleaning: created+deleted custom roles (TEST_role_*, TEST_clone_*) and 2 throwaway users (test_*@sunrise.in, audit_*@sunrise.in). Patient soft-delete + restore tests temporarily remove and re-insert one Sunrise patient — restored at end of run. Note: some throwaway users may remain in 'suspended' state from failed delete attempts; main agent can purge via db.users.delete_many({'email':{'$regex':'^test_|^audit_'}}).",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com python -m pytest tests/test_rbac.py -v. After main agent adds the 3 missing perms to clinic_admin AND re-runs seed_rbac.py (or in-place updates db.roles for the seeded clinic_admin Role doc), all 26 tests should pass. ALSO note: seed_rbac.py snapshots permissions into Role docs at seed time — the get_effective_permissions() function unions UserRole→Role.permissions + fallback (DEFAULT_ROLE_PERMISSIONS[role_str]). Because of the fallback path, fixing ONLY DEFAULT_ROLE_PERMISSIONS in code (no re-seed) IS sufficient to unblock the tests; the Role doc snapshot is a superset, not a gate. Verified previously: seeded users have UserRole rows linking to the seeded Role doc. Currency in CSVs is fine (Total field is numeric, no ₹ in header).",
+  "rca of the issue": "ROOT CAUSE: /app/backend/permissions.py:141 DEFAULT_ROLE_PERMISSIONS['clinic_admin'] enumerates ~50 slugs but omits the three destructive slugs users.delete, users.restore, roles.delete. The rbac_routes endpoints DELETE /api/rbac/users/{id}, POST /api/rbac/users/{id}/restore, and DELETE /api/rbac/roles/{id} all gate on require_permission('users.delete'|'users.restore'|'roles.delete'). require_permission rejects with 403 if the actor's effective set lacks the slug; the effective set is the union of UserRole→Role.permissions + DEFAULT_ROLE_PERMISSIONS fallback, neither of which includes those three. Hence clinic_admin can never delete or restore from the RBAC admin screens. CASCADE: the test_role_and_user_actions_logged audit-trail test fails because the role_delete call 403s before log_audit is invoked, so no role_delete event is written. MITIGATION: add the three slugs to DEFAULT_ROLE_PERMISSIONS['clinic_admin']. No production-data impact — only the seeded clinic admins lose those operations. Also recommend an automated drift test: for every router endpoint with require_permission(slug), assert slug in DEFAULT_ROLE_PERMISSIONS for at least one operational role."
+}

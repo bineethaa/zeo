@@ -1,0 +1,23 @@
+import React,{act} from "react";
+import {createRoot} from "react-dom/client";
+import {ClinicBillingWorkspace} from "./ClinicBillingWorkspace";
+import api from "../lib/api";
+jest.mock("../lib/api",()=>({__esModule:true,default:{get:jest.fn(),post:jest.fn()}}));
+jest.mock("react-router-dom",()=>({useSearchParams:()=>[new URLSearchParams(),jest.fn()]}),{virtual:true});
+jest.mock("../lib/permissions",()=>({useCan:()=>true}));
+jest.mock("./PatientSearchSelect",()=>({PatientSearchSelect:({onChange})=><button onClick={()=>onChange("p")}>Choose patient</button>}));
+global.IS_REACT_ACT_ENVIRONMENT=true;
+test("issue invoice goes directly to optional payment collection without draft finalization",async()=>{
+ api.get.mockImplementation(path=>Promise.resolve({data:path==="/billing/template"?{}:[]}));
+ api.post.mockResolvedValue({data:{invoice_id:"i",invoice_number:"INV1",status:"Issued",currency:"INR",balance_amount:600}});
+ const host=document.createElement("div");document.body.appendChild(host);const root=createRoot(host);
+ await act(async()=>root.render(<ClinicBillingWorkspace/>));
+ const click=async(text)=>act(async()=>[...host.querySelectorAll("button")].find(b=>b.textContent===text).click());
+ await click("Create invoice");
+ await act(async()=>{const dialog=host.querySelector('[role="dialog"]');[...dialog.querySelectorAll("button")].find(b=>b.textContent==="Choose patient").click();});
+ await click("Issue invoice");
+ expect(api.post).toHaveBeenCalledWith("/billing/invoices",expect.objectContaining({status:"Issued",patient_id:"p",idempotency_key:expect.any(String)}));
+ expect(host.querySelector('[role="dialog"]').textContent).toContain("Collect INV1");
+ expect(host.textContent).not.toContain("Finalize & issue");
+ await act(async()=>root.unmount());host.remove();
+});

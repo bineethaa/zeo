@@ -1,0 +1,318 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: #0F172A;
+    background-color: #F8FAFC;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+@layer base {
+    :root {
+        /* MediGenie brand */
+        --background: 210 40% 98%;     /* #F8FAFC */
+        --foreground: 222 47% 11%;     /* #0F172A */
+        --card: 0 0% 100%;             /* #FFFFFF */
+        --card-foreground: 222 47% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 11%;
+        --primary: 221 83% 53%;        /* #2563EB */
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 40% 96%;
+        --secondary-foreground: 222 47% 11%;
+        --muted: 210 40% 96%;
+        --muted-foreground: 215 19% 35%; /* #475569 */
+        --accent: 173 80% 40%;         /* #14B8A6 */
+        --accent-foreground: 0 0% 100%;
+        --destructive: 0 73% 51%;      /* #DC2626 */
+        --destructive-foreground: 0 0% 100%;
+        --border: 214 32% 91%;         /* #E2E8F0 */
+        --input: 214 32% 91%;
+        --ring: 221 83% 53%;
+        --chart-1: 221 83% 53%;        /* primary blue */
+        --chart-2: 173 80% 40%;        /* teal */
+        --chart-3: 142 71% 45%;        /* green */
+        --chart-4: 38 92% 50%;         /* warning amber */
+        --chart-5: 262 83% 58%;        /* pending violet */
+        --radius: 0.75rem;             /* 12px */
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+}
+
+/* ---------- MediGenie brand utility classes ---------- */
+.bg-mg-primary  { background-color: #2563EB; }
+.bg-mg-teal     { background-color: #14B8A6; }
+.bg-mg-green    { background-color: #22C55E; }
+.bg-mg-navy     { background-color: #0F172A; }
+.text-mg-primary { color: #2563EB; }
+.text-mg-teal    { color: #14B8A6; }
+.text-mg-green   { color: #22C55E; }
+.text-mg-navy    { color: #0F172A; }
+.text-mg-muted   { color: #94A3B8; }
+.text-mg-secondary { color: #475569; }
+.border-mg-primary { border-color: #2563EB; }
+.border-mg-soft   { border-color: #E2E8F0; }
+
+/* Backwards-compatible aliases (old class names) — repoint to new palette */
+.bg-mg-medical  { background-color: #2563EB; }
+.bg-mg-genie    { background-color: #14B8A6; }
+.bg-mg-health   { background-color: #22C55E; }
+.bg-mg-gold     { background-color: #F59E0B; }
+.text-mg-medical { color: #2563EB; }
+.text-mg-genie   { color: #14B8A6; }
+.text-mg-health  { color: #22C55E; }
+.text-mg-gold    { color: #F59E0B; }
+.border-mg-medical { border-color: #2563EB; }
+
+.mg-gradient-primary {
+    background-image: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
+    background-color: #2563EB;
+}
+.mg-gradient-healing {
+    background-image: linear-gradient(135deg, #14B8A6 0%, #22C55E 100%);
+    background-color: #14B8A6;
+}
+.mg-gradient-magical {
+    background-image: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
+    background-color: #2563EB;
+}
+.mg-gradient-soft {
+    background-image: linear-gradient(135deg, #F8FAFC 0%, #ECFEFF 100%);
+}
+
+.mg-btn-primary {
+    background-image: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
+    background-color: #2563EB;
+    color: white;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    cursor: pointer;
+}
+.mg-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+    filter: brightness(1.03);
+}
+.mg-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.mg-btn-secondary {
+    background-color: #FFFFFF;
+    color: #2563EB;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: 1.5px solid #2563EB;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+.mg-btn-secondary:hover {
+    background-color: #EFF6FF;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+.mg-card {
+    background: #FFFFFF;
+    border-radius: 1.125rem; /* 18px */
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    padding: 1.5rem;
+}
+
+.mg-input {
+    width: 100%;
+    border-radius: 0.75rem; /* 12px */
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.95rem;
+    color: #0F172A;
+    transition: all 0.2s ease;
+}
+.mg-input::placeholder { color: #94A3B8; }
+.mg-input:focus {
+    background: white;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    outline: none;
+}
+
+/* ---------- Status pills ----------
+   Info=#2563EB · Success=#16A34A · Warning=#F59E0B · Error=#DC2626 · Pending=#7C3AED */
+.mg-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+.mg-status-scheduled       { background: #DBEAFE; color: #2563EB; border-color: #BFDBFE; }
+.mg-status-confirmed       { background: #DBEAFE; color: #2563EB; border-color: #BFDBFE; }
+.mg-status-checked-in      { background: #EDE9FE; color: #7C3AED; border-color: #DDD6FE; }
+.mg-status-in-consultation { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+.mg-status-completed       { background: #DCFCE7; color: #16A34A; border-color: #BBF7D0; }
+.mg-status-cancelled       { background: #FEE2E2; color: #DC2626; border-color: #FECACA; }
+.mg-status-no-show         { background: #F1F5F9; color: #475569; border-color: #E2E8F0; }
+.mg-status-rescheduled     { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+.mg-status-active          { background: #DCFCE7; color: #16A34A; border-color: #BBF7D0; }
+.mg-status-pending         { background: #EDE9FE; color: #7C3AED; border-color: #DDD6FE; }
+.mg-status-partial         { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+.mg-status-paid            { background: #DCFCE7; color: #16A34A; border-color: #BBF7D0; }
+.mg-status-closed          { background: #F1F5F9; color: #475569; border-color: #E2E8F0; }
+.mg-status-resolved        { background: #DCFCE7; color: #16A34A; border-color: #BBF7D0; }
+.mg-status-suspended       { background: #FEE2E2; color: #DC2626; border-color: #FECACA; }
+
+/* ---------- Motion ---------- */
+@keyframes mg-float {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-6px); }
+}
+.mg-float { animation: mg-float 3.5s ease-in-out infinite; }
+
+@keyframes mg-pulse-primary {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+    50%      { box-shadow: 0 0 0 16px rgba(37, 99, 235, 0); }
+}
+/* keep old class name working but with new color */
+.mg-pulse-gold { animation: mg-pulse-primary 2.5s infinite; }
+.mg-pulse-primary { animation: mg-pulse-primary 2.5s infinite; }
+
+.mg-fade-in { animation: mg-fade-in 0.4s ease; }
+@keyframes mg-fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.mg-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    color: #CBD5E1;
+    transition: all 0.15s ease;
+}
+.mg-sidebar-link:hover { background: rgba(255,255,255,0.08); color: white; }
+.mg-sidebar-link.active {
+    background-image: linear-gradient(135deg, rgba(37,99,235,0.35) 0%, rgba(20,184,166,0.25) 100%);
+    color: white;
+    border-left: 3px solid #14B8A6;
+}
+
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+.animate-blob {
+  animation: blob 7s infinite;
+}
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+@layer base {
+    [data-debug-wrapper="true"] { display: contents !important; }
+}
+
+/* Public clinic directory: give filters, results and card actions distinct space. */
+main:has([aria-label="Choose directory view"]) {
+    max-width: 76rem;
+    padding-top: 4rem;
+    padding-bottom: 5rem;
+}
+
+main:has([aria-label="Choose directory view"]) > form {
+    padding: 2rem;
+}
+
+main:has([aria-label="Choose directory view"]) > form > div:nth-child(2) {
+    column-gap: 1.25rem;
+    row-gap: 1.5rem;
+}
+
+main:has([aria-label="Choose directory view"]) > div:has([aria-label="Choose directory view"]) {
+    align-items: center;
+    margin-top: 3rem;
+    margin-bottom: 2rem;
+}
+
+main:has([aria-label="Choose directory view"]) > section.grid {
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+main:has([aria-label="Choose directory view"]) > section.grid > article {
+    min-height: 19rem;
+    padding: 1.75rem;
+}
+
+main:has([aria-label="Choose directory view"]) > section.grid > article > a:last-child {
+    margin-top: 1.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+    main:has([aria-label="Choose directory view"]) > form > div:nth-child(2) {
+        grid-template-columns: minmax(15rem, 1.5fr) repeat(3, minmax(9rem, 1fr));
+    }
+
+    main:has([aria-label="Choose directory view"]) > form > div:nth-child(2) > div:last-child {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        padding-top: 0.25rem;
+    }
+
+    main:has([aria-label="Choose directory view"]) > form > div:nth-child(2) > div:last-child > button {
+        min-width: 10rem;
+    }
+}
+
+@media (max-width: 639px) {
+    main:has([aria-label="Choose directory view"]) {
+        padding-top: 3rem;
+        padding-bottom: 4rem;
+    }
+
+    main:has([aria-label="Choose directory view"]) > form {
+        padding: 1.25rem;
+    }
+
+    main:has([aria-label="Choose directory view"]) > section.grid > article {
+        min-height: auto;
+        padding: 1.25rem;
+    }
+}

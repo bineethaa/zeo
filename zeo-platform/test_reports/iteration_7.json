@@ -1,0 +1,37 @@
+{
+  "summary": "Iter 4 security review — 13/16 new security tests PASS; SEC-001/003/005 + P3 rate-limit + P3 regex-escape fully verified. 2 CRITICAL findings: (1) SEC-002 CORS allowlist is overridden by the K8s ingress to 'Access-Control-Allow-Origin: *' on the public URL — at app level it works (localhost:8001 correctly rejects evil origins), but the public ingress reflects/forces '*' for every Origin, so the SEC-002 fix is ineffective in production. (2) SEC-004 fix is incomplete — UserInput.password defaults to 'password123' so when a client omits the password field, Pydantic populates the default and the temp_password branch never runs (test confirmed: POST /api/rbac/users without 'password' returns no temp_password and the user CAN log in with 'password123'; sending password: null does generate a temp_password). All 56 prior regression tests still pass.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "OPTIONS /api/* (public URL)", "issue": "SEC-002 ineffective on public URL: ingress/proxy returns 'access-control-allow-origin: *' for ALL origins including https://evil.com. FastAPI CORSMiddleware is configured correctly (verified on localhost:8001 which returns 400 for evil origin and reflects only the allowlist), but a Kubernetes ingress / reverse-proxy layer overrides those headers. SEC-002 protection only holds inside the cluster — externally facing CORS is wide open.", "priority": "CRITICAL"},
+      {"endpoint": "POST /api/rbac/users", "issue": "SEC-004 INCOMPLETE — UserInput.password defaults to 'password123' (rbac_routes.py line 49). When client posts WITHOUT a password field, Pydantic injects the default, raw_password = payload.password (='password123'), must_change_password = not bool('password123') = False, and the operator gets no temp_password back. Result: the user can log in with 'password123', defeating SEC-004. Repro: POST /api/rbac/users with body {name,email,role_slug_fallback} (no password key) -> response has NO temp_password; login with password123 succeeds. Sending password=null explicitly DOES correctly trigger the temp_password path.", "priority": "CRITICAL"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_security_iter4.py",
+    "/app/test_reports/pytest/iter4_security_results.xml",
+    "/app/test_reports/pytest/iter4_regression_results.xml"
+  ],
+  "action_items": [
+    "Fix SEC-004: change UserInput.password default from 'password123' to None in /app/backend/routes/rbac_routes.py line 49. Then `raw_password = payload.password or generate_temp_password()` will correctly fall through when the field is omitted. Also update `must_change_password = not bool(payload.password)` semantics, since with default=None this will evaluate correctly.",
+    "Fix SEC-002 at infrastructure layer: the Kubernetes ingress (or whatever proxy fronts the preview URL) is injecting `Access-Control-Allow-Origin: *` and `Access-Control-Allow-Headers: *` on every preflight, overwriting the FastAPI CORSMiddleware response. Either disable CORS handling at the ingress and let FastAPI own it end-to-end, OR mirror the same allowlist at the ingress. As-is, an attacker page on https://evil.com can issue cross-origin requests to the API. (Note: ingress does NOT set Allow-Credentials: true, so cookie-based auth is still safe from CSRF via browser CORS, but Bearer-token endpoints called via fetch from any origin are reachable.)",
+    "Optional: add an integration test that asserts iss='medigenie' and aud enforcement using JWT_SECRET from env (currently skipped because the test process doesn't have JWT_SECRET in its env — only the backend supervisor does)."
+  ],
+  "critical_code_review_comments": [
+    "rbac_routes.py:49 — Pydantic default 'password123' silently defeats SEC-004 fix at auth.py:40. Field should be Optional[str] = None.",
+    "server.py:80-87 — CORSMiddleware config is correct but DOES NOT protect users if a fronting proxy rewrites headers. Verify ingress config or document that CORS must be enforced at app layer.",
+    "rate_limit.py:36-40 — in-memory dict-based limiter is single-instance only. Acceptable for current footprint; note in code that it won't survive worker restarts and is not safe behind a multi-replica deployment (already noted in module docstring).",
+    "auth.py:62-70 — decode_jwt swallows ALL exceptions and returns None. Consider logging the exception class (not the token) at DEBUG so genuine secret-rotation issues are diagnosable.",
+    "appointment_routes.py:185-211 — SEC-003 fix is solid (role gate + tenant + doctor ownership). Consider extracting to a reusable dependency since the same pattern is needed on encounter/billing mutation endpoints.",
+    "export_routes.py:18-23 — _safe_cell only prefixes leading triggers. Excel also evaluates cells that start with whitespace then '=' — consider stripping leading whitespace before the prefix check. Low priority."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "81% (13/16 security tests, 56/56 regression after retry)", "frontend": "skipped"},
+  "test_credentials": "Used /app/memory/test_credentials.md (super, sunrise/citydental clinic admins, doctor anjali, patient arjun).",
+  "seed_data_creation": "Created TEST_sec4_* users via POST /api/rbac/users and one TEST patient with name '=cmd|calc' in the Sunrise clinic. Suggest cleanup via the existing TEST_ prefix sweeper.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run `pytest tests/test_security_iter4.py -n 0 -v` after fixes. The 3 currently-failing tests will pass once SEC-004 default is changed to None AND the ingress stops overriding CORS headers. For the CORS test, the test asserts on the public-URL response — there is no way to validate from inside the cluster that the external behavior is fixed; the main agent will need to confirm at infra layer. Note: the rate-limit test uses a unique X-Forwarded-For per module to avoid 429 cross-contamination — preserve this pattern.",
+  "rca of the issue": "SEC-002 ingress override: K8s ingress (likely an NGINX/Istio sidecar config) explicitly sets `access-control-allow-origin: *` and `access-control-allow-headers: *` on OPTIONS requests before the request even reaches FastAPI. Verified: same OPTIONS on http://localhost:8001/api/health with Origin: https://evil.com correctly returns 400 with no Allow-Origin header (FastAPI middleware rejects), but on the public URL the same preflight returns 204 + 'allow-origin: *'. SEC-004 incomplete fix: the Pydantic model default of 'password123' was not removed when generate_temp_password was added. The conditional `payload.password or generate_temp_password()` works only when payload.password is falsy, but the Pydantic default ensures it is always 'password123' unless the client explicitly passes null. Mitigation: set default to None and adjust must_change_password to `payload.password is None`."
+}

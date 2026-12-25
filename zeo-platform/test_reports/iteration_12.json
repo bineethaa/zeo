@@ -1,0 +1,39 @@
+{
+  "summary": "Phase B (Renewals Widget + Reporting + Charts) tested end-to-end. Backend pytest: 31/31 PASS — dashboard-stats shape + all 6 period filters + custom range; /renewals across all 6 windows (7/15/30/overdue/trial_ending/all) with full row-shape check; all 6 chart endpoints (clinics-growth, revenue-trend, plan-distribution sort-desc, status-distribution 6 fixed rows, appointment-volume, ai-usage); all 6 report endpoints (saas-revenue, clinic-summary, user-summary, usage, ai-usage, renewals); RBAC 403 on every Phase B endpoint × 4 non-super-admin roles. Frontend: superadmin login → /super-admin renders overview-stats with ALL 18 metric cards; renewals-widget visible with title 'Upcoming Renewals', 5 window tabs (7/15/30/overdue/trial_ending) all clickable, renewals-table shows 2 trial rows (City Dental + Sunrise from Phase A seed) with 'Change Plan' link; all 5 chart cards (chart-clinics-growth, chart-revenue, chart-status, chart-plans, chart-appts) render recharts SVG; sidebar 'Reports' link present, /super-admin/reports loads with all 6 report-tab-* buttons that load matching summary testids (saas-revenue-table, clinic-summary, user-summary, usage-summary, ai-summary, renewals-summary), all 6 report-period-* buttons present and functional, report-refresh + report-export present and clickable. Frontend RBAC: clinic_admin login redirected to /clinic-admin when visiting /super-admin/reports.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter12_phase_b.py",
+    "/app/test_reports/pytest/iter12_phase_b.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "admin_reports_routes.py:475-479 report_renewals — calls list_renewals(user, window=...) sequentially 5x; each call also fans out N find_one's per row for clinic + plan enrichment. For a small dataset this is fine, but at 100+ active subs the report cost is O(5N) with sequential awaits. Consider a single aggregation that counts each bucket in one pass.",
+    "admin_reports_routes.py:121-130 MRR computation streams active non-trial subs one-by-one (async for + amount accumulation). At scale a single $group aggregate would be cheaper than per-doc iteration.",
+    "admin_reports_routes.py:111-120 revenue_month + revenue_total each iterate aggregate cursors but only return a single doc — assignment via `async for r in ...` is correct yet brittle; if the aggregate returns 0 docs (empty collection) revenue stays 0 which is fine, but using `.to_list(1)` then `[0].get('total', 0)` is more readable.",
+    "admin_reports_routes.py:107 appt_range uses string ISO comparison on created_at — works because all writes are UTC isoformat with same prefix length, but a single legacy doc with a different format breaks the range filter silently. Consider normalizing to a real datetime field with a stored index.",
+    "admin_reports_routes.py:223-251 list_renewals enriches each sub by calling find_one for clinic + find_one for plan sequentially. asyncio.gather() per row, or $lookup, would parallelize. Not blocking for current data size.",
+    "SuperAdminPages.jsx (overview): 5 chart fetches + 1 stats + 1 renewals = 7 sequential or near-parallel API calls on page mount. Consider a useEffect with Promise.all already in place (verify) — if sequential, first paint will be slow on cold cache.",
+    "SuperAdminReportsPage.jsx export uses Blob+anchor download — works; ensure download fileName includes tab + ISO date (already does) and that the JSON is the raw API payload (acceptable for v1)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter12_phase_b.py (new — 31 pytest cases covering dashboard-stats, renewals (6 windows + row shape), 6 charts, 6 reports, RBAC × 4 roles × 14 endpoints)"
+  ],
+  "success_rate": {
+    "backend": "100% (31/31 pytest passed)",
+    "frontend": "100% — all 18 metric testids, renewals widget + 5 tabs + 2-row table + Change Plan link, 5 charts with SVG, /super-admin/reports with 6 tabs + 6 periods + refresh + export, RBAC redirect for clinic_admin all verified."
+  },
+  "test_credentials": "Used /app/memory/test_credentials.md: superadmin@medigenie.in, admin@sunrise.in, anjali@sunrise.in, reception@sunrise.in, arjun@example.com (all password123).",
+  "seed_data_creation": "None — used existing Phase A seeded data (City Dental + Sunrise trial subscriptions populated /admin/renewals?window=30 with 2 rows as expected). No new clinics or notes created during Phase B testing.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase B regression: `cd /app/backend && set -a && source .env && set +a && export REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com && python -m pytest tests/test_iter12_phase_b.py -v -n 0`. Tests are read-only (no seed/cleanup needed). Renewals row-shape test asserts on data dependency (≥1 trial sub in 30-day window) — will skip if empty, so will not fail on a fresh DB. For Phase C, ai_usage_logs collection still does not exist; current code returns 0 tokens which is correct behavior.",
+  "rca of the issue": "No issues found in Phase B."
+}

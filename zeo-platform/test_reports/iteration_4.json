@@ -1,0 +1,33 @@
+{
+  "summary": "RETEST after iteration_3 bug fix. All 26 RBAC pytest tests now PASS (100%), including the 5 previously failing ones: test_delete_system_role_400, test_clone_role_from_template, test_create_update_delete_restore_user, test_cannot_delete_self, test_role_and_user_actions_logged. Spot-checks confirm: clinic_admin effective permissions = 61 (>=60, includes users.delete, users.restore, roles.delete), permissions catalog returns 80 entries, POST /api/auth/login + GET /api/clinic/doctors + GET /api/appointments all return 200. Audit-log role_delete event is now written correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/rbac/permissions", "issue": "Catalog still returned in full (80 items) to clinic_admin without server-side scope filtering — non-blocking, UI can render disabled. Carry-over from iteration_3."},
+      {"endpoint": "POST /api/admin/impersonate/stop", "issue": "Still 403 once impersonation active because require_role('super_admin') runs AFTER user-swap in get_current_user. Independent carry-over from iteration_1."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_rbac.py",
+    "/app/test_reports/pytest/rbac_results.xml"
+  ],
+  "action_items": [
+    "No critical fixes required for this iteration. Carry-over items (scope-filtering permissions catalog, impersonate/stop guard order) remain optional.",
+    "Recommend adding a static drift test: assert that every require_permission(slug) referenced in routes exists in DEFAULT_ROLE_PERMISSIONS for at least one operational role — would have caught the original gap automatically."
+  ],
+  "critical_code_review_comments": [
+    "Fix verified: /app/backend/permissions.py:141-162 now includes users.delete, users.restore, users.export, roles.delete in clinic_admin's DEFAULT_ROLE_PERMISSIONS. Effective count for admin@sunrise.in = 61. seed_rbac.py also refreshed the seeded Role doc.",
+    "Carry-over: rbac_routes.py:307 create_user still does not validate that the chosen role belongs to the actor's clinic nor that its permissions are a subset of actor's effective set — privilege-escalation risk if users.create is granted to a non-admin.",
+    "Carry-over: rbac_routes.py whole file ~426 lines — consider splitting into roles_routes.py + users_routes.py + permissions_routes.py.",
+    "Carry-over: export_routes.py uses deprecated datetime.utcnow(); switch to datetime.now(timezone.utc)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% RBAC (26/26)", "frontend": "N/A (backend-only retest)"},
+  "test_credentials": "Used /app/memory/test_credentials.md: admin@sunrise.in / password123 (clinic_admin Sunrise), superadmin@medigenie.in / password123 (super admin), plus the same seeded role users from iteration_3.",
+  "seed_data_creation": "Tests are self-cleaning; throwaway custom roles + test_*@sunrise.in / audit_*@sunrise.in users get created, soft-deleted, and restored within each test. No residual seed data needs purging this run.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Bug fix from iteration_3 is fully verified. Run cd /app/backend && REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com python -m pytest tests/test_rbac.py -v — expect 26/26 pass. Outstanding non-blocking items: (1) permissions catalog scope filtering, (2) impersonate/stop 403 after swap, (3) create_user role-id validation. None block this iteration's acceptance criteria.",
+  "rca of the issue": "RESOLVED. Original RCA (clinic_admin DEFAULT_ROLE_PERMISSIONS missing users.delete/users.restore/roles.delete) has been addressed in /app/backend/permissions.py:142-144 and seed_rbac.py was re-run to update existing Role docs. Verified via GET /api/rbac/me/effective returning 61 perms including all three previously-missing slugs, and via the 5 previously failing tests now passing."
+}

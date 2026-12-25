@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: medigenie-backend-prod
+    restart: always
+    ports:
+      - "8000:8001"
+    env_file:
+      - .env.production
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`api.medigenie.in`)"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
+      - "traefik.http.services.backend.loadbalancer.server.port=8001"
+      - "traefik.http.routers.backend.middlewares=medigenie-security@docker"
+      - "traefik.http.middlewares.medigenie-security.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.medigenie-security.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.medigenie-security.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.medigenie-security.headers.frameDeny=true"
+      - "traefik.http.middlewares.medigenie-security.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.medigenie-security.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()"
+    volumes:
+      - ./static:/app/static
+      - ./storage/patient_documents:/app/storage/patient_documents
+    depends_on:
+      - mongodb
+    networks:
+      - medigenie-network
+
+  mongodb:
+    image: mongo:6.0
+    container_name: medigenie-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-securepassword}
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - medigenie-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  medigenie-network:
+    driver: bridge

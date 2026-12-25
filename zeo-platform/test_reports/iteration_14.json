@@ -1,0 +1,45 @@
+{
+  "summary": "Phase 1 (Universal RBAC layout + permission-aware CommonDashboard) tested end-to-end. Backend pytest 14/14 PASS: (1) /api/rbac/me/effective returns full perm sets for super_admin (≥120), clinic_admin (verified all 36 required new slugs present including doctor_schedules.*, doctor_leaves.*, doctor_services.*, services.assign_doctors, services.manage_pricing, services.view_revenue, services.export, followups.delete, followups.convert_to_appointment, followups.export, followup_contacts.*, dashboard.view_revenue/view_calendar, reports.revenue/appointments/followups, encounters.create/close, doctors.manage_schedule/upload_image/view_revenue), doctor (gets dashboard.view, appointments.view/view_calendar, encounters.view, followups.view/convert_to_appointment), receptionist (appointments.view/create/view_calendar, followups.view/contact_patient/convert_to_appointment), patient (only patient-scoped — no clinic_admin perms leaked). (2) /api/dashboard/clinic returns all 21 expected keys for clinic_admin; doctor/reception also 200; patient returns {} (no clinic_id). (3) /api/rbac/permissions catalog includes all new Phase 1 slugs. (4) RBAC regression: super_admin /admin/clinics, /admin/audit-logs (rows+total shape), /admin/dashboard-stats still work; clinic_admin blocked from /admin/audit-logs. Frontend (browser automation): clinic_admin login → /clinic-admin renders <CommonDashboard> with all 5 sections (dashboard-appts-section, dashboard-revenue-section, dashboard-people-section, dashboard-followups-section, dashboard-chart) and all 19 cards visible (card-appts-today/online/manual/followup/completed/cancelled, card-revenue-today/month, card-pending-payments, card-invoices-outstanding, card-doctors, card-services-active/total, card-patients/new, card-followups-today/week/overdue, card-encounters-active). All card hrefs verified correct (card-appts-today → /clinic-admin/appointments?range=today, card-revenue-today → /clinic-admin/billing?range=today, card-followups-overdue → /clinic-admin/followups?status=overdue, etc). Sidebar shows expected 11 links (Overview, Appointments, Doctors, Services, Staff, Patients, Users, Roles, Billing, Reports, Integrations) — filtered by useClinicLinks() based on perms. /super-admin while logged in as clinic_admin correctly redirects to /clinic-admin. Doctor login lands on /doctor without crash (PermissionProvider does not break doctor pages). PermissionProvider lifecycle: /api/rbac/me/effective is called on login (10 observed calls across navigation), token cleared on logout returns user to home page.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "card-followups-overdue click navigation", "issue": "Clicking card-followups-overdue navigates to '/' instead of /clinic-admin/followups?status=overdue. The Link href is correct ('/clinic-admin/followups?status=overdue'), but the followups route is not defined in App.js yet (Phase 4), so React Router falls through. This is acceptable per the test spec — verify href, not landing URL.", "affected_selectors": ["[data-testid='card-followups-overdue']"]}
+    ],
+    "design_issues": [
+      {"screen": "ClinicAdminPages — Appointments & Billing list pages", "issues": ["React hydration warning: '<span> cannot be a child of <option>' at ClinicAdminPages.jsx:313 (appointments page) and :365 (billing page). Pre-existing issue unrelated to Phase 1, but is logged as a console error every time a clinic_admin visits these pages. Likely caused by emergent x-component instrumentation wrapping option text in spans — but the parent <option> rejects span children. Should be cleaned up by removing the {value && <span>...</span>} pattern inside <option> tags or simplifying option content to bare text."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter14_phase1_rbac_dashboard.py",
+    "/app/test_reports/pytest/iter14_phase1.xml"
+  ],
+  "action_items": [
+    "(Optional / cosmetic) Fix the <span> inside <option> hydration warning in /app/frontend/src/pages/clinicadmin/ClinicAdminPages.jsx near lines 313 and 365 — option children must be plain text, not wrapped elements.",
+    "(Phase 4 prep) Add /clinic-admin/followups, /clinic-admin/encounters routes — currently card hrefs point to URLs that fall through to home page. Spec acknowledges this; flagging only as a checkpoint for Phase 4."
+  ],
+  "critical_code_review_comments": [
+    "CommonDashboard.jsx:54 — anyVisible check sums 8 booleans but the Encounters card lives INSIDE the Follow-ups section (only renders if canViewFollowups && canViewEncounters). A user with ONLY 'encounters.view' would still see anyVisible=true and hit the empty Follow-ups section with just one card. Consider promoting encounters to its own section OR drop canViewEncounters from anyVisible computation to make ownership clearer.",
+    "CommonDashboard.jsx:24-32 — useEffect fetches /dashboard/clinic with NO dependency on user/perms. If the user is still loading (no token yet), the call will 401. Add a guard like `if (!authLoading && user) api.get(...)` or wait on PermissionProvider's loading flag before firing the request.",
+    "permissions.jsx:42-47 useCan('*') — single-slug pass-through is fine, but `useCan(['*','x.y'])` would require x.y to be in perms (since `arr.every` is used) even though super_admin's perms contain '*'. The check `if (perms.has('*')) return true` correctly short-circuits, so this works — but document that '*' is super-only and never appears in normal user perms (backend currently EXPANDS '*' to full catalog, so frontend will never receive a literal '*' for super_admin).",
+    "permissions.jsx:22-31 — Provider refetches whenever `user` reference changes, but `user` comes from useAuth(). If useAuth memoizes poorly, this could cause excessive refetches. We observed 10 calls during a single test session — verify deduplication / debounce is acceptable.",
+    "App.js:29-47 <Protected perm/anyPerm> wrappers exist but are NOT yet applied to any route — spec confirms this is intentional plumbing for Phases 2-5. Good.",
+    "rbac_routes.py:62-72 /rbac/permissions returns ALL catalog entries to every authenticated user (not scoped). For a low-privilege user (e.g., patient), this leaks the full clinic-side permission catalog. Consider filtering by user scope or marking as super-admin-only."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter14_phase1_rbac_dashboard.py (new — 14 pytest cases)"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 pytest passed)",
+    "frontend": "100% — all 5 sections + 19 cards rendered, all card hrefs correct, sidebar filtered, /super-admin redirect works, doctor /doctor loads, PermissionProvider hydrates on login + clears on logout"
+  },
+  "test_credentials": "From /app/memory/test_credentials.md — superadmin@medigenie.in, admin@sunrise.in, anjali@sunrise.in, reception@sunrise.in, arjun@example.com (all password123).",
+  "seed_data_creation": "None. No test data was created; tests are read-only against existing seed.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase 1 regression: `cd /app/backend && set -a && source .env && set +a && export REACT_APP_BACKEND_URL=https://healthcare-cms-4.preview.emergentagent.com && python -m pytest tests/test_iter14_phase1_rbac_dashboard.py -v -n 0`. Phases 2-5 will build the actual /clinic-admin/followups, /clinic-admin/encounters, doctor schedule editor, services + ScheduleEngine, and appointments rebuild. The cards already point to the right URLs; only the routes need to exist. Hydration warning on Appointments/Billing list pages is pre-existing (not Phase 1) — main agent should clean up <span> inside <option> in ClinicAdminPages.jsx when convenient. /rbac/permissions catalog endpoint is unscoped (low-priv users can see the full slug catalog) — flagged for future hardening.",
+  "rca of the issue": "No bugs found in Phase 1. All backend permission seeding correct, /api/rbac/me/effective returns proper sets per role, /api/dashboard/clinic returns all 21 keys, CommonDashboard renders all sections/cards gated by useCan(), sidebar filters via useClinicLinks(), PermissionProvider hydrates on login & clears on logout. The card-followups-overdue 'click navigates to /' observation is an expected fallthrough — the followups page hasn't been built yet (Phase 4); the Link's href itself is correctly '/clinic-admin/followups?status=overdue'."
+}

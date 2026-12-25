@@ -1,0 +1,79 @@
+name: medigenie
+
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: medigenie_local
+      JWT_SECRET: local-docker-only-medigenie-jwt-secret-change-before-production
+      INTEGRATION_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      FIELD_ENCRYPTION_KEYS: v1:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      FIELD_ENCRYPTION_ACTIVE_VERSION: v1
+      EMERGENT_LLM_KEY: local-placeholder-ai-disabled
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    ports:
+      - "8001:8001"
+    volumes:
+      - website_media:/app/static
+      - patient_documents:/app/storage/patient_documents
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      REACT_APP_BACKEND_URL: http://localhost:8001
+      HOST: 0.0.0.0
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  seed:
+    build:
+      context: ./backend
+    profiles: ["tools"]
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: medigenie_local
+      JWT_SECRET: local-docker-only-medigenie-jwt-secret-change-before-production
+      INTEGRATION_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      FIELD_ENCRYPTION_KEYS: v1:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      FIELD_ENCRYPTION_ACTIVE_VERSION: v1
+      EMERGENT_LLM_KEY: local-placeholder-ai-disabled
+      CORS_ORIGINS: http://localhost:3000
+    command: ["python", "seed_manual_testing_env.py"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  website_media:
+  patient_documents:
